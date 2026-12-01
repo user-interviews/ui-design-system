@@ -53,6 +53,8 @@ updates:
           - "@storybook/*"
           - "chromatic"
           - "eslint-plugin-storybook"
+          - "playwright"
+          - "playwright-core"
         update-types:
           - "minor"
           - "patch"
@@ -160,6 +162,8 @@ updates:
         patterns:
           - "stylelint"
           - "stylelint-*"
+          - "@csstools/*"
+          - "colord"
         update-types:
           - "minor"
           - "patch"
@@ -177,6 +181,7 @@ updates:
           - "typescript"
           - "@typescript/native"
           - "@types/*"
+          - "csstype"
         update-types:
           - "minor"
           - "patch"
