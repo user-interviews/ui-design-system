@@ -5763,7 +5763,6 @@ __metadata:
     nodemon: "npm:^3.1.14"
     oxfmt: "npm:^0.79.0"
     oxlint: "npm:^1.94.0"
-    playwright: "npm:^1.65.1"
     postcss: "npm:^8.5.33"
     prop-types: "npm:^15.8.1"
     react: "npm:^18.3.1"
@@ -12974,16 +12973,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.64.1, playwright-core@npm:>=1.2.0":
-  version: 1.64.1
-  resolution: "playwright-core@npm:1.64.1"
-  bin:
-    playwright-core: cli.js
-  checksum: 10c0/91c4f5ed1cff4b0e18b6ac62f66770f5f1b6c204d4aebd6a321c07466dca18a70822ac692597c6059705a703f9768097ac551df179fb49294d639509148e04f3
-  languageName: node
-  linkType: hard
-
-"playwright-core@npm:1.65.1":
+"playwright-core@npm:1.65.1, playwright-core@npm:>=1.2.0":
   version: 1.65.1
   resolution: "playwright-core@npm:1.65.1"
   bin:
@@ -12993,17 +12983,6 @@ __metadata:
   linkType: hard
 
 "playwright@npm:^1.14.0":
-  version: 1.64.1
-  resolution: "playwright@npm:1.64.1"
-  dependencies:
-    playwright-core: "npm:1.64.1"
-  bin:
-    playwright: cli.js
-  checksum: 10c0/edf52d0a79feca37bf383e841a467aa68750684128218eac560063991c9e4b615a94901f580cd8a088bb05fd53008ab4a0e5e8d976067698b60ae5d1de2459f3
-  languageName: node
-  linkType: hard
-
-"playwright@npm:^1.65.1":
   version: 1.65.1
   resolution: "playwright@npm:1.65.1"
   dependencies:
