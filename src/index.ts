@@ -202,3 +202,10 @@ export {
   ValueContainer,
   withToast,
 };
+
+export { Node as RichTextEditorNode } from '@tiptap/core';
+export { ReactRenderer as RichTextEditorReactRenderer } from '@tiptap/react';
+export {
+  default as RichTextEditorSuggestion,
+  type SuggestionOptions as RichTextEditorSuggestionOptions,
+} from '@tiptap/suggestion';
