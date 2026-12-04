@@ -25,9 +25,11 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup_environment
 
-      - name: Install Playwright browsers
+      - name: Install test runner's Playwright browsers
         timeout-minutes: 5
-        run: yarn exec playwright install --with-deps chromium
+        run: |
+          PLAYWRIGHT_CLI=$(node -p "const p = require.resolve('playwright/package.json', { paths: [require.resolve('@storybook/test-runner/package.json')] }); require('path').resolve(require('path').dirname(p), require(p).bin.playwright)")
+          node "$PLAYWRIGHT_CLI" install --with-deps chromium
 
       - name: Build and test static Storybook
         run: yarn test-storybook:ci
