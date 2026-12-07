@@ -10,7 +10,11 @@
   z-index: var(--z-index-flash);
 
   @include media-breakpoint-down(sm) {
-    bottom: 0;
+    // Note that this lines up with --navigation-mobile-footer-height
+    // in User Interviews rails-server
+    bottom: calc(
+      var(--synth-spacing-12) + var(--synth-spacing-1)
+    );
     transform: translateX(0%);
     padding: var(--synth-spacing-2);
     width: 100vw;
