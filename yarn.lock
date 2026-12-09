@@ -8903,9 +8903,9 @@ __metadata:
   linkType: hard
 
 "fast-equals@npm:^5.3.3":
-  version: 5.4.5
-  resolution: "fast-equals@npm:5.4.5"
-  checksum: 10c0/f49e3d1d35af458733c57e1670c6c0eb8e67997a514e3b98c154b743f5ebf5115013f9b6a09ea276123666838491fe2fd3f633f631000c5dee418a489a3cb645
+  version: 5.4.7
+  resolution: "fast-equals@npm:5.4.7"
+  checksum: 10c0/e8ec953c53d0600bc4635222356dd94de9d672b475813de431b2dd527078f64c10dc3c7863d1f1b32ed5259a176e0d5c164b9ef0084f875130809825a2cdc20d
   languageName: node
   linkType: hard
 
@@ -12323,9 +12323,9 @@ __metadata:
   linkType: hard
 
 "node-releases@npm:^2.0.64":
-  version: 2.0.64
-  resolution: "node-releases@npm:2.0.64"
-  checksum: 10c0/69c79244bf162c5169bb6ed416f251327bdfcc0f74927dd7f893fc0a6fd162c4c1988f6808a24b31b7602ddae5c5d9814883d090a6c08dff63a6346837c98976
+  version: 2.0.67
+  resolution: "node-releases@npm:2.0.67"
+  checksum: 10c0/7cb74ff547d767377e6628fe1695a232f616ed09544117d899483a027ead3c667b82056d16055f7c69aa7a2d46524aee7c00248c5675c4f4856563333f55d787
   languageName: node
   linkType: hard
 
@@ -12981,14 +12981,14 @@ __metadata:
   linkType: hard
 
 "package-hash@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "package-hash@npm:4.0.0"
+  version: 4.0.1
+  resolution: "package-hash@npm:4.0.1"
   dependencies:
     graceful-fs: "npm:^4.1.15"
     hasha: "npm:^5.0.0"
     lodash.flattendeep: "npm:^4.4.0"
     release-zalgo: "npm:^1.0.0"
-  checksum: 10c0/2108b685fd5b2a32323aeed5caf2afef8c5fcf680527b09c7e2eaa05cf04b09a7c586860319097fc589ad028a3d94b2da68e8ab1935249aa95e8162ffd622729
+  checksum: 10c0/6f0aef10821c1585400f247c620e6300a2910a6d3207604e84b4404696fa223f8535e7fd5976fa5e4f07f95d79d62f491caeccbb761cc4e5253320cc8bfb2a08
   languageName: node
   linkType: hard
 
