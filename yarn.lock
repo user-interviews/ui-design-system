@@ -13175,21 +13175,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.2":
+"playwright-core@npm:1.65.2, playwright-core@npm:>=1.2.0":
   version: 1.65.2
   resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
   checksum: 10c0/046623f10fcc617d85c363e0d5279bac2dba6929fe168c9ef468ca9a19acded9bb9dcb3281750820446ca2c247d89bcb224e2e6fc522187079d177e0ecf94fef
-  languageName: node
-  linkType: hard
-
-"playwright-core@npm:>=1.2.0":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
-  bin:
-    playwright-core: cli.js
-  checksum: 10c0/4406d4f8eff668a93aaada8382d25fcce8da5f679e9f31311888178d631ed0270eb40c0288129e41e15709c957a31932cac9753fdb332547a19bc3541d317e44
   languageName: node
   linkType: hard
 
