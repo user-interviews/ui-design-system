@@ -2394,12 +2394,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@internationalized/number@npm:^3.6.9":
-  version: 3.6.9
-  resolution: "@internationalized/number@npm:3.6.9"
+"@internationalized/number@npm:^3.6.10":
+  version: 3.6.10
+  resolution: "@internationalized/number@npm:3.6.10"
   dependencies:
     "@swc/helpers": "npm:^0.5.0"
-  checksum: 10c0/4cb61a4b2159c5f087aad602ed1a1b3cd52c06a7bf8a7eff0cb802312c58e27345954bb35ef841bab834f426e761d9060aebd9b6065522f90a6837e31faa3e2e
+  checksum: 10c0/6c893546f5336bddd231d14167801b7d83a052f86bac0f2a1d7493becf29ae52d1a3d298e6275dae7dca4f7de4d217a425c946d97f4839e73d875e54c43eda4c
   languageName: node
   linkType: hard
 
@@ -4214,12 +4214,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-types/shared@npm:^3.37.0":
-  version: 3.37.0
-  resolution: "@react-types/shared@npm:3.37.0"
+"@react-types/shared@npm:^3.37.1":
+  version: 3.37.1
+  resolution: "@react-types/shared@npm:3.37.1"
   peerDependencies:
+    "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
-  checksum: 10c0/13f3bc02e024f58bec3b1a3f47c738fb5960015eee33a55ea0dfdb9c66cdca831e843190c60d0225b18e728ef930fa6d62179f651c2cc35b2bd848c309eff715
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/3adc34223221a9253f3e4c24b53cc08afefb6d745ac1d3dda13c2dbb8d5092baac1f6bb37e3126da07981d2fddb42691721f4271ec0ad6b7e6e9dbbac2021f15
   languageName: node
   linkType: hard
 
@@ -13644,22 +13648,26 @@ __metadata:
   linkType: hard
 
 "react-aria@npm:^3.48.0":
-  version: 3.53.1
-  resolution: "react-aria@npm:3.53.1"
+  version: 3.54.0
+  resolution: "react-aria@npm:3.54.0"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
-    "@internationalized/number": "npm:^3.6.9"
+    "@internationalized/number": "npm:^3.6.10"
     "@internationalized/string": "npm:^3.2.10"
-    "@react-types/shared": "npm:^3.37.0"
+    "@react-types/shared": "npm:^3.37.1"
     "@swc/helpers": "npm:^0.5.0"
     aria-hidden: "npm:^1.2.3"
     clsx: "npm:^2.0.0"
-    react-stately: "npm:3.51.0"
+    react-stately: "npm:3.52.0"
     use-sync-external-store: "npm:^1.6.0"
   peerDependencies:
+    "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
     react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
-  checksum: 10c0/89b6cf252bdddfa06738ce8a6a84789a1a2310daf79c9f30d21112341de5778ab8afb23cac5db8dad9eadc0297bb90dbb447c4895d930a6f1ceec155e34cce05
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/9980ac3b4698b603828ecb5e426649ab77eb4b390045bc1eefaa418c24861c64a7ef0634e19592975c3a78ee18b5cb80d99c1b178ff1618f81b4f28f5b0d57c2
   languageName: node
   linkType: hard
 
@@ -13905,19 +13913,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-stately@npm:3.51.0":
-  version: 3.51.0
-  resolution: "react-stately@npm:3.51.0"
+"react-stately@npm:3.52.0":
+  version: 3.52.0
+  resolution: "react-stately@npm:3.52.0"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
-    "@internationalized/number": "npm:^3.6.9"
+    "@internationalized/number": "npm:^3.6.10"
     "@internationalized/string": "npm:^3.2.10"
-    "@react-types/shared": "npm:^3.37.0"
+    "@react-types/shared": "npm:^3.37.1"
     "@swc/helpers": "npm:^0.5.0"
     use-sync-external-store: "npm:^1.6.0"
   peerDependencies:
+    "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
-  checksum: 10c0/bd161d9a9937f1510d9ccfe1751a2968cfc7eafab61b89084051f7cfaccb36757396a16cf4086f2892052699adfa7cf4ef5bd9e5458bc35144dbec56bc113d6d
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/c00b161efd0217f9646a7e8fe116cc07843969a21ce089021f017da579e981fcd4b1fe35717b3b1839d59c7d97d8be4ac25e613efbe4dd83ed8cd4e18f61a255
   languageName: node
   linkType: hard
 
