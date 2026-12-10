@@ -89,7 +89,6 @@ updates:
         applies-to: version-updates
         patterns:
           - "date-fns"
-          - "date-fns-tz"
           - "react-datepicker"
         update-types:
           - "minor"
