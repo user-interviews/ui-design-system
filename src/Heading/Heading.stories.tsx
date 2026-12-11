@@ -25,12 +25,7 @@ type Story = StoryObj<typeof Heading>;
 */
 export const Default: Story = {
   args: {
-    children: (
-      <>
-        The fastest way to recruit research participants
-        <button type="button" />
-      </>
-    ),
+    children: 'The fastest way to recruit research participants',
   },
   parameters: { a11y: { test: 'error' } },
 };
