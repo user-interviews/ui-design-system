@@ -32,8 +32,6 @@ export const Default: Story = {
       </>
     ),
   },
-  // The accessibility addon uses this flag to report results to iframe tests.
-  globals: { ghostStories: true },
   parameters: { a11y: { test: 'error' } },
 };
 
