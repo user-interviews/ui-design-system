@@ -13,16 +13,7 @@ const config = {
     },
     '@storybook/addon-a11y',
     '@storybook/addon-links',
-    {
-      name: '@storybook/addon-mcp',
-      options: {
-        toolsets: {
-          dev: true,
-          docs: true,
-          test: false,
-        },
-      },
-    },
+    '@storybook/addon-mcp',
     '@storybook/addon-webpack5-compiler-babel',
     {
       name: '@storybook/addon-styling-webpack',
@@ -53,6 +44,9 @@ const config = {
   stories: [
     '../src/**/*.stories.@(js|jsx|ts|tsx)',
     '../stories/**/*.stories.@(js|jsx|ts|tsx)',
+  ],
+  storySorts: [
+    { method: 'alphabetical', order: ['Foundations', 'Components'] },
   ],
   framework: {
     name: '@storybook/react-webpack5',
