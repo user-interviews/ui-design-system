@@ -130,10 +130,11 @@ async function checkDrawer(page: Page, requestedWidth: number) {
     1280,
   ]) {
     await page.setViewportSize({ width, height: defaultViewport.height });
-    const actualWidth = await drawer.evaluate(
-      (element) => element.getBoundingClientRect().width,
-    );
-    expect(actualWidth).toBe(Math.min(width, requestedWidth));
+    await expect
+      .poll(() =>
+        drawer.evaluate((element) => element.getBoundingClientRect().width),
+      )
+      .toBe(Math.min(width, requestedWidth));
     await body.evaluate((element) => {
       element.scrollTop = 0;
     });
