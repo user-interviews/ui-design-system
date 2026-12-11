@@ -27,6 +27,9 @@ export const Default: Story = {
   args: {
     children: 'The fastest way to recruit research participants',
   },
+  // The accessibility addon uses this flag to report results to iframe tests.
+  globals: { ghostStories: true },
+  parameters: { a11y: { test: 'error' } },
 };
 
 /**
