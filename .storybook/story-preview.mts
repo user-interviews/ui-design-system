@@ -1,6 +1,6 @@
 import type { Channel } from 'storybook/internal/channels';
 
-type StoryResult = { status: string; details?: string };
+type StoryResult = { status: string; details?: string; a11yStatus?: string };
 type StoryFinished = {
   status: string;
   reporters?: {
@@ -59,7 +59,10 @@ export function captureStoryResult() {
         }
         // Storybook can report a successful finish after a preview error.
         if (globalThis.storybookTestResult?.status !== 'error') {
-          globalThis.storybookTestResult = { status };
+          globalThis.storybookTestResult = {
+            status,
+            a11yStatus: reporters?.find(({ type }) => type === 'a11y')?.status,
+          };
         }
       });
     },

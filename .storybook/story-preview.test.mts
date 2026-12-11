@@ -23,13 +23,14 @@ test('a render exception takes precedence over a successful completion', () => {
   assert.match(preview.storybookTestResult?.details ?? '', /Failed to render/);
 });
 
-test('a story can complete successfully', () => {
+test('a story can complete with a passing accessibility report', () => {
   const { channel, preview } = startPreview();
   channel.emit('storyFinished', {
     status: 'success',
-    reporters: [{ type: 'a11y', status: 'warning' }],
+    reporters: [{ type: 'a11y', status: 'passed' }],
   });
   assert.equal(preview.storybookTestResult?.status, 'success');
+  assert.equal(preview.storybookTestResult?.a11yStatus, 'passed');
 });
 
 test('a missing story fails without a completion event', () => {

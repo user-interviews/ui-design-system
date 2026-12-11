@@ -42,11 +42,18 @@ for (const { id, type, tags } of Object.values(entries)) {
     const result = await page.waitForFunction(
       () => globalThis.storybookTestResult,
     );
-    const { status, details } = (await result.jsonValue())!;
+    const { status, details, a11yStatus } = (await result.jsonValue())!;
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
     expect(errors).toEqual([]);
+
+    if (id === 'components-heading--default') {
+      expect(
+        a11yStatus,
+        'Expected a passing Storybook accessibility report',
+      ).toBe('passed');
+    }
 
     if (id === 'components-tooltip--default') await checkTooltip(page);
 
