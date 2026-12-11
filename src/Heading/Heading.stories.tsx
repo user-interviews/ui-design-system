@@ -25,7 +25,12 @@ type Story = StoryObj<typeof Heading>;
 */
 export const Default: Story = {
   args: {
-    children: 'The fastest way to recruit research participants',
+    children: (
+      <>
+        The fastest way to recruit research participants
+        <button type="button" />
+      </>
+    ),
   },
   // The accessibility addon uses this flag to report results to iframe tests.
   globals: { ghostStories: true },
