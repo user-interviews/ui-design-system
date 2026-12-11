@@ -90,7 +90,14 @@ await new Promise((resolve, reject) => {
 
 const child = spawn(
   'yarn',
-  ['test-storybook', '--url', url, '--maxWorkers=2'],
+  [
+    'exec',
+    'playwright',
+    'test',
+    '--config',
+    '.storybook/playwright.config.ts',
+    ...process.argv.slice(2),
+  ],
   {
     env: {
       ...process.env,
