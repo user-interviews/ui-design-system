@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Extension, Mark, type Editor } from '@tiptap/core';
-import { Plugin } from '@tiptap/pm/state';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import RichTextEditor, {
   type RichTextEditorProps,
@@ -142,12 +142,20 @@ describe('<RichTextEditor />', () => {
       ];
       const props = { ariaAttributesTarget, customExtensions };
       const targetsEditable = ariaAttributesTarget === 'editable';
+      const initialAriaAttributes = { 'aria-label': 'Message' };
       const { rerender } = render(
-        <Setup {...props} ariaAttributes={{ 'aria-label': 'Message' }} />,
+        <Setup {...props} ariaAttributes={initialAriaAttributes} />,
       );
       const editable = (await elements.textbox.find())!;
       await waitFor(() =>
         expect(editable).toHaveAttribute('aria-multiline', 'true'),
+      );
+      expect(editable).toHaveAccessibleName(
+        targetsEditable ? 'Message' : 'Extension label',
+      );
+
+      rerender(
+        <Setup {...props} ariaAttributes={initialAriaAttributes} hasErrors />,
       );
       expect(editable).toHaveAccessibleName(
         targetsEditable ? 'Message' : 'Extension label',
@@ -199,10 +207,26 @@ describe('<RichTextEditor />', () => {
   );
 
   it('exposes one named textbox and updates its ARIA attributes', async () => {
+    const customExtensions = [
+      Extension.create({
+        name: 'editorDescription',
+        addProseMirrorPlugins() {
+          return [
+            new Plugin({
+              key: new PluginKey('richTextEditorAria'),
+              props: {
+                attributes: { 'aria-description': 'Helpful description' },
+              },
+            }),
+          ];
+        },
+      }),
+    ];
     const { rerender } = render(
       <Setup
         ariaAttributes={{ 'aria-label': 'Message', 'aria-required': true }}
         ariaAttributesTarget="editable"
+        customExtensions={customExtensions}
       />,
     );
 
@@ -215,6 +239,7 @@ describe('<RichTextEditor />', () => {
       <Setup
         ariaAttributes={{ 'aria-label': 'Reply', 'aria-invalid': false }}
         ariaAttributesTarget="editable"
+        customExtensions={customExtensions}
       />,
     );
 
@@ -222,13 +247,62 @@ describe('<RichTextEditor />', () => {
     expect(textbox).not.toHaveAttribute('aria-required');
     expect(textbox).toHaveAttribute('aria-invalid', 'false');
 
-    rerender(<Setup ariaAttributes={{ 'aria-label': 'Reply' }} />);
+    rerender(
+      <Setup
+        ariaAttributes={{ 'aria-label': 'Reply' }}
+        customExtensions={customExtensions}
+      />,
+    );
 
     expect(screen.getByRole('textbox', { name: 'Reply' })).toContainElement(
       textbox,
     );
     expect(textbox).not.toHaveAttribute('aria-label');
     expect(textbox).not.toHaveAttribute('aria-invalid');
+    expect(textbox).toHaveAttribute('aria-description', 'Helpful description');
+  });
+
+  it('keeps editable ARIA attributes when an extension remounts the editor', async () => {
+    let extensionEditor: Editor | undefined;
+    const customExtensions = [
+      Extension.create({
+        name: 'remountEditor',
+        onCreate() {
+          extensionEditor = this.editor;
+        },
+      }),
+    ];
+    render(
+      <Setup
+        ariaAttributes={{ 'aria-label': 'Message' }}
+        ariaAttributesTarget="editable"
+        customExtensions={customExtensions}
+      />,
+    );
+
+    const textbox = await screen.findByRole('textbox', { name: 'Message' });
+    await waitFor(() => expect(extensionEditor).toBeDefined());
+    const wrapper = textbox.parentElement!;
+
+    act(() => {
+      extensionEditor!.unmount();
+      extensionEditor!.mount(wrapper);
+    });
+
+    expect(screen.getByRole('textbox', { name: 'Message' })).not.toBe(textbox);
+  });
+
+  it('exposes the read-only state when editable ARIA is enabled', async () => {
+    const props = {
+      ariaAttributes: { 'aria-label': 'Message' },
+      ariaAttributesTarget: 'editable' as const,
+    };
+    const { rerender } = render(<Setup {...props} editable={false} />);
+    const textbox = await screen.findByRole('textbox', { name: 'Message' });
+    expect(textbox).toHaveAttribute('aria-readonly', 'true');
+
+    rerender(<Setup {...props} />);
+    expect(textbox).not.toHaveAttribute('aria-readonly');
   });
 
   describe('given an initial value', () => {

@@ -28,7 +28,7 @@ import {
   type MarkType,
   type Node as ProseMirrorNode,
 } from '@tiptap/pm/model';
-import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
+import { Plugin, type EditorState } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import classNames from 'classnames';
 import sanitizeHtml from 'sanitize-html';
@@ -45,8 +45,6 @@ import RichTextEditorMenuBar from './RichTextEditorMenuBar';
 import type { IOptions } from 'sanitize-html';
 
 import './RichTextEditor.scss';
-
-const editableAriaPluginKey = new PluginKey('richTextEditorAria');
 
 const ExtendedLink = Link.extend({
   addKeyboardShortcuts() {
@@ -317,6 +315,7 @@ const RichTextEditor = forwardRef(
     const pendingContentRef = useRef<{ content: string | null } | null>(null);
     const hasEmittedInitialContentRef = useRef(false);
     const editableAriaAttributesRef = useRef<Record<string, string>>({});
+    const applyEditableAriaRef = useRef<(refresh?: boolean) => void>();
     const ariaAttributesOnEditable = ariaAttributesTarget === 'editable';
 
     const editor = useEditor({
@@ -383,53 +382,89 @@ const RichTextEditor = forwardRef(
           .filter(([, value]) => value != null)
           .map(([name, value]) => [name, String(value)]),
       );
-      editor.view.updateState(editor.state);
+      applyEditableAriaRef.current?.(true);
     }, [editor, ariaAttributes, ariaAttributesOnEditable]);
 
     useEffect(() => {
       if (!editor || !ariaAttributesOnEditable) return;
 
-      const { view } = editor;
-      let extensionAttributes = view.props.attributes;
-      let active = true;
-      const attributes = (state: EditorState) => ({
-        ...(typeof extensionAttributes === 'function'
-          ? extensionAttributes(state)
-          : extensionAttributes),
-        ...editableAriaAttributesRef.current,
-      });
-      const applyAttributes = () => {
-        if (!active || view.isDestroyed || view.props.attributes === attributes)
-          return;
+      let restoreAttributes: (() => void) | undefined;
+      const bindView = () => {
+        const { view } = editor;
+        let extensionAttributes = view.props.attributes;
+        const attributes = (state: EditorState) => {
+          const defaults =
+            typeof extensionAttributes === 'function'
+              ? extensionAttributes(state)
+              : extensionAttributes;
+          return {
+            ...(!view.editable && defaults?.role === 'textbox'
+              ? { 'aria-readonly': 'true' }
+              : {}),
+            ...defaults,
+            ...editableAriaAttributesRef.current,
+          };
+        };
+        const applyAttributes = (refresh = false) => {
+          if (
+            applyEditableAriaRef.current !== applyAttributes ||
+            view.isDestroyed
+          )
+            return;
 
-        extensionAttributes = view.props.attributes;
-        view.setProps({ attributes });
-      };
+          if (view.props.attributes !== attributes) {
+            extensionAttributes = view.props.attributes;
+            view.setProps({ attributes });
+          } else if (refresh) {
+            view.updateState(view.state);
+          }
+        };
 
-      // Tiptap can replace the view's attributes when an extension sets options.
-      // Reapply after the current view update without changing editor.options.
-      const scheduleAttributes = () => {
-        if (view.props.attributes !== attributes)
-          queueMicrotask(applyAttributes);
-      };
-      editor.registerPlugin(
-        new Plugin({
-          key: editableAriaPluginKey,
+        // An extension can replace the view attributes through setOptions.
+        // Reapply after the current ProseMirror update to avoid a nested update.
+        const scheduleAttributes = () => {
+          if (view.props.attributes !== attributes)
+            queueMicrotask(applyAttributes);
+        };
+        applyEditableAriaRef.current = applyAttributes;
+        const plugin = new Plugin({
           view: () => {
             scheduleAttributes();
             return { update: scheduleAttributes };
           },
-        }),
-      );
-      applyAttributes();
+        });
+        editor.registerPlugin(plugin);
+        applyAttributes();
+
+        restoreAttributes = () => {
+          if (view.isDestroyed) return;
+          // Tiptap unregisters plugins by key prefix, which can remove other plugins.
+          view.setProps({
+            state: view.state.reconfigure({
+              plugins: view.state.plugins.filter(
+                (candidate) => candidate !== plugin,
+              ),
+            }),
+            ...(view.props.attributes === attributes
+              ? { attributes: extensionAttributes }
+              : {}),
+          });
+        };
+      };
+
+      bindView();
+      editor.on('mount', bindView);
       return () => {
-        active = false;
-        editor.unregisterPlugin(editableAriaPluginKey);
-        if (!view.isDestroyed && view.props.attributes === attributes) {
-          view.setProps({ attributes: extensionAttributes });
-        }
+        applyEditableAriaRef.current = undefined;
+        editor.off('mount', bindView);
+        restoreAttributes?.();
       };
     }, [editor, ariaAttributesOnEditable]);
+
+    // useEditor can reapply options on every React commit, even when ARIA props stay the same.
+    useEffect(() => {
+      applyEditableAriaRef.current?.();
+    });
 
     return editor ? (
       <div className="RichTextEditor" id={id}>
