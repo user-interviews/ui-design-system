@@ -102,6 +102,7 @@ function responsiveWidthStory(
       },
     },
     play: async ({ canvas, canvasElement, userEvent }) => {
+      expect(window.innerWidth).toBe(viewportWidth);
       const drawer = getDrawer(canvasElement);
 
       await userEvent.click(canvas.getByRole('button', { name: 'Open' }));

@@ -1,5 +1,8 @@
+import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
+
 import type { Result } from 'axe-core';
 import type { Channel } from 'storybook/internal/channels';
+import type { ViewportMap, ViewportTypes } from 'storybook/viewport';
 
 type StoryResult = {
   status: string;
@@ -18,6 +21,35 @@ type StoryFinished = {
 
 declare global {
   var storybookTestResult: StoryResult | undefined;
+  var setStorybookTestViewport:
+    | ((viewport: { width: number; height: number }) => Promise<void>)
+    | undefined;
+}
+
+export function storyViewport({ globals, parameters }: ViewportTypes) {
+  const viewport = globals.viewport;
+  const name = typeof viewport === 'string' ? viewport : viewport?.value;
+  if (!name || parameters.viewport?.disable) return undefined;
+
+  const options: ViewportMap =
+    parameters.viewport?.options ?? MINIMAL_VIEWPORTS;
+  const styles = options[name]?.styles;
+  if (!styles) return undefined;
+
+  const width = Number(styles.width.replace(/px$/, ''));
+  const height = Number(styles.height.replace(/px$/, ''));
+  if (
+    !Number.isSafeInteger(width) ||
+    !Number.isSafeInteger(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return undefined;
+  }
+
+  return typeof viewport === 'object' && viewport.isRotated
+    ? { width: height, height: width }
+    : { width, height };
 }
 
 export function captureStoryResult() {

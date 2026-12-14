@@ -1,9 +1,16 @@
 import colors from '../src/Styles/colors/palette';
+import { storyViewport } from './story-preview.mts';
 
 import '../scss/global.scss';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const preview = {
+  async beforeEach(context) {
+    if (!globalThis.setStorybookTestViewport) return;
+    const viewport = storyViewport(context);
+    if (viewport) await globalThis.setStorybookTestViewport(viewport);
+  },
+
   parameters: {
     backgrounds: {
       options: {

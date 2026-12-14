@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-import { captureStoryResult } from './story-preview.mts';
+import { captureStoryResult, storyViewport } from './story-preview.mts';
 
 function startPreview() {
   const channel = new EventEmitter();
@@ -14,6 +14,29 @@ function startPreview() {
   preview.__STORYBOOK_ADDONS_CHANNEL__ = channel;
   return { channel, preview };
 }
+
+test('a story uses the dimensions and rotation of its configured viewport', () => {
+  const parameters = {
+    viewport: {
+      options: {
+        custom: { name: 'Custom', styles: { width: '460px', height: '819px' } },
+      },
+    },
+  };
+
+  assert.deepEqual(
+    storyViewport({ globals: { viewport: 'custom' }, parameters }),
+    { width: 460, height: 819 },
+  );
+  assert.deepEqual(
+    storyViewport({
+      globals: { viewport: { value: 'custom', isRotated: true } },
+      parameters,
+    }),
+    { width: 819, height: 460 },
+  );
+  assert.equal(storyViewport({ globals: {}, parameters }), undefined);
+});
 
 test('a render exception takes precedence over a successful completion', () => {
   const { channel, preview } = startPreview();

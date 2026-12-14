@@ -4,13 +4,10 @@ import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
-import {
-  drawerBreakpointViewports,
-  drawerResponsiveWidths,
-} from '../src/Drawer/drawerResponsiveWidths';
+import { drawerResponsiveWidths } from '../src/Drawer/drawerResponsiveWidths';
 import { captureStoryResult } from './story-preview.mts';
 
-import type { Page } from '@playwright/test';
+import type { Page, ViewportSize } from '@playwright/test';
 
 type StoryEntry = {
   id: string;
@@ -28,11 +25,16 @@ const { entries } = JSON.parse(
   readFileSync('storybook-static/index.json', 'utf8'),
 ) as { entries: Record<string, StoryEntry> };
 
+test.use({ viewport: defaultViewport });
+
 for (const { id, type, tags } of Object.values(entries)) {
   if (type !== 'story' || !tags?.includes('test')) continue;
 
   test(id, async ({ page }) => {
-    await page.setViewportSize(storyViewport(id));
+    await page.exposeFunction(
+      'setStorybookTestViewport',
+      (viewport: ViewportSize) => page.setViewportSize(viewport),
+    );
     await page.addInitScript(captureStoryResult);
 
     const errors: string[] = [];
@@ -69,24 +71,6 @@ for (const { id, type, tags } of Object.values(entries)) {
     if (size)
       await checkDrawer(page, drawerResponsiveWidths[drawerSizes[size]]);
   });
-}
-
-function storyViewport(id: string) {
-  const breakpoint =
-    /^interaction-tests-drawer--(small|medium|large)-(below|above)-breakpoint$/.exec(
-      id,
-    );
-  if (!breakpoint) return defaultViewport;
-
-  const [, size, boundary] = breakpoint;
-  const { styles } =
-    drawerBreakpointViewports[
-      `drawer-${drawerSizes[size as keyof typeof drawerSizes]}-${boundary}`
-    ];
-  return {
-    height: Number.parseInt(styles.height, 10),
-    width: Number.parseInt(styles.width, 10),
-  };
 }
 
 async function checkTooltip(page: Page) {
