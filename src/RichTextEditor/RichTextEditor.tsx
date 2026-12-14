@@ -28,7 +28,7 @@ import {
   type MarkType,
   type Node as ProseMirrorNode,
 } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import classNames from 'classnames';
 import sanitizeHtml from 'sanitize-html';
@@ -389,15 +389,45 @@ const RichTextEditor = forwardRef(
     useEffect(() => {
       if (!editor || !ariaAttributesOnEditable) return;
 
-      // Supply attributes through a plugin so extensions retain editorProps.
+      const { view } = editor;
+      let extensionAttributes = view.props.attributes;
+      let active = true;
+      const attributes = (state: EditorState) => ({
+        ...(typeof extensionAttributes === 'function'
+          ? extensionAttributes(state)
+          : extensionAttributes),
+        ...editableAriaAttributesRef.current,
+      });
+      const applyAttributes = () => {
+        if (!active || view.isDestroyed || view.props.attributes === attributes)
+          return;
+
+        extensionAttributes = view.props.attributes;
+        view.setProps({ attributes });
+      };
+
+      // Tiptap can replace the view's attributes when an extension sets options.
+      // Reapply after the current view update without changing editor.options.
+      const scheduleAttributes = () => {
+        if (view.props.attributes !== attributes)
+          queueMicrotask(applyAttributes);
+      };
       editor.registerPlugin(
         new Plugin({
           key: editableAriaPluginKey,
-          props: { attributes: () => editableAriaAttributesRef.current },
+          view: () => {
+            scheduleAttributes();
+            return { update: scheduleAttributes };
+          },
         }),
       );
+      applyAttributes();
       return () => {
+        active = false;
         editor.unregisterPlugin(editableAriaPluginKey);
+        if (!view.isDestroyed && view.props.attributes === attributes) {
+          view.setProps({ attributes: extensionAttributes });
+        }
       };
     }, [editor, ariaAttributesOnEditable]);
 

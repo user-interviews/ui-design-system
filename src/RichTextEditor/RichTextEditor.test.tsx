@@ -122,13 +122,18 @@ describe('<RichTextEditor />', () => {
     'preserves custom extension editor props with the %s target',
     async (ariaAttributesTarget) => {
       const handleKeyDown = jest.fn(() => false);
+      let extensionEditor: Editor | undefined;
       const customExtensions = [
         Extension.create({
           name: 'labelEditor',
           onCreate() {
-            this.editor.setOptions({
+            extensionEditor = this.editor;
+            extensionEditor.setOptions({
               editorProps: {
-                attributes: () => ({ 'aria-label': 'Extension label' }),
+                attributes: () => ({
+                  'aria-label': 'Extension label',
+                  'aria-multiline': 'true',
+                }),
                 handleKeyDown,
               },
             });
@@ -136,22 +141,60 @@ describe('<RichTextEditor />', () => {
         }),
       ];
       const props = { ariaAttributesTarget, customExtensions };
-      const { rerender } = render(<Setup {...props} />);
-      const editable = await screen.findByRole('textbox', {
-        name: 'Extension label',
-      });
+      const targetsEditable = ariaAttributesTarget === 'editable';
+      const { rerender } = render(
+        <Setup {...props} ariaAttributes={{ 'aria-label': 'Message' }} />,
+      );
+      const editable = (await elements.textbox.find())!;
+      await waitFor(() =>
+        expect(editable).toHaveAttribute('aria-multiline', 'true'),
+      );
+      expect(editable).toHaveAccessibleName(
+        targetsEditable ? 'Message' : 'Extension label',
+      );
 
       rerender(
         <Setup
           {...props}
-          ariaAttributes={{ 'aria-required': true }}
+          ariaAttributes={{ 'aria-label': 'Reply', 'aria-required': true }}
           hasErrors
         />,
       );
 
-      expect(editable).toHaveAccessibleName('Extension label');
+      await waitFor(() =>
+        expect(editable).toHaveAccessibleName(
+          targetsEditable ? 'Reply' : 'Extension label',
+        ),
+      );
+      expect(editable).toHaveAttribute('aria-multiline', 'true');
+
+      act(() => {
+        extensionEditor?.setOptions({
+          editorProps: {
+            attributes: {
+              'aria-label': 'Updated extension label',
+              'aria-multiline': 'false',
+            },
+            handleKeyDown,
+          },
+        });
+      });
+
+      await waitFor(() =>
+        expect(editable).toHaveAccessibleName(
+          targetsEditable ? 'Reply' : 'Updated extension label',
+        ),
+      );
+      expect(editable).toHaveAttribute('aria-multiline', 'false');
       fireEvent.keyDown(editable, { key: 'a' });
       expect(handleKeyDown).toHaveBeenCalledTimes(1);
+
+      rerender(<Setup {...props} />);
+
+      await waitFor(() =>
+        expect(editable).toHaveAccessibleName('Updated extension label'),
+      );
+      expect(editable).not.toHaveAttribute('aria-required');
     },
   );
 
