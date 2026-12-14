@@ -292,6 +292,24 @@ describe('<RichTextEditor />', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).not.toBe(textbox);
   });
 
+  it('can switch to editable ARIA while an extension has unmounted the view', async () => {
+    const onCreate = jest.fn();
+    const props = {
+      ariaAttributes: { 'aria-label': 'Message' },
+      customExtensions: [Extension.create({ name: 'unmountEditor', onCreate })],
+    };
+    const { rerender } = render(<Setup {...props} />);
+    await waitFor(() => expect(onCreate).toHaveBeenCalled());
+    const { editor } = onCreate.mock.calls[0][0];
+
+    act(() => editor.unmount());
+    rerender(<Setup {...props} ariaAttributesTarget="editable" />);
+
+    const textbox = await screen.findByRole('textbox', { name: 'Message' });
+    expect(textbox).toHaveAttribute('contenteditable', 'true');
+    expect(screen.getAllByRole('textbox')).toEqual([textbox]);
+  });
+
   it('exposes the read-only state when editable ARIA is enabled', async () => {
     const props = {
       ariaAttributes: { 'aria-label': 'Message' },

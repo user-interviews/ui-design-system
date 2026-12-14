@@ -390,6 +390,9 @@ const RichTextEditor = forwardRef(
 
       let restoreAttributes: (() => void) | undefined;
       const bindView = () => {
+        // Tiptap reports a temporarily unmounted view as destroyed.
+        if (editor.isDestroyed) return;
+
         const { view } = editor;
         let extensionAttributes = view.props.attributes;
         const attributes = (state: EditorState) => {
