@@ -1,12 +1,18 @@
+import type { Result } from 'axe-core';
 import type { Channel } from 'storybook/internal/channels';
 
-type StoryResult = { status: string; details?: string; a11yStatus?: string };
+type StoryResult = {
+  status: string;
+  details?: string;
+  a11yStatus?: string;
+  a11yWarnings?: string[];
+};
 type StoryFinished = {
   status: string;
   reporters?: {
     type: string;
     status: string;
-    result: { violations?: unknown; error?: unknown };
+    result: { violations?: Result[]; error?: unknown };
   }[];
 };
 
@@ -39,6 +45,7 @@ export function captureStoryResult() {
       if (!channel) return;
 
       for (const event of [
+        'configError',
         'storyMissing',
         'storyErrored',
         'storyThrewException',
@@ -49,12 +56,20 @@ export function captureStoryResult() {
       }
 
       channel.on('storyFinished', ({ status, reporters }: StoryFinished) => {
+        const a11yWarnings: string[] = [];
         for (const { type, status, result } of reporters ?? []) {
-          if (type === 'a11y' && status === 'failed') {
+          if (type !== 'a11y') continue;
+          if (status === 'failed') {
             fail(
               'Accessibility check failed',
               result.error ?? result.violations,
             );
+          }
+          if (status === 'warning') {
+            for (const { id, help, nodes } of result.violations ?? []) {
+              const targets = nodes.map(({ target }) => target.join(' '));
+              a11yWarnings.push(`${id}: ${help} (${targets.join(', ')})`);
+            }
           }
         }
         // Storybook can report a successful finish after a preview error.
@@ -62,6 +77,7 @@ export function captureStoryResult() {
           globalThis.storybookTestResult = {
             status,
             a11yStatus: reporters?.find(({ type }) => type === 'a11y')?.status,
+            a11yWarnings,
           };
         }
       });

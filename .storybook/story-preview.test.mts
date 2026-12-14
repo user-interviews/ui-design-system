@@ -23,6 +23,21 @@ test('a render exception takes precedence over a successful completion', () => {
   assert.match(preview.storybookTestResult?.details ?? '', /Failed to render/);
 });
 
+test('a preview startup error fails without a completion event', () => {
+  const { channel, preview } = startPreview();
+  const error = runInNewContext(
+    'new Error("Preview beforeAll failed")',
+    preview,
+  );
+  channel.emit('configError', error);
+  assert.equal(preview.storybookTestResult?.status, 'error');
+  assert.match(preview.storybookTestResult?.details ?? '', /configError/);
+  assert.match(
+    preview.storybookTestResult?.details ?? '',
+    /Preview beforeAll failed/,
+  );
+});
+
 test('a story can complete with a passing accessibility report', () => {
   const { channel, preview } = startPreview();
   channel.emit('storyFinished', {
@@ -38,6 +53,33 @@ test('a missing story fails without a completion event', () => {
   channel.emit('storyMissing');
   assert.equal(preview.storybookTestResult?.status, 'error');
   assert.match(preview.storybookTestResult?.details ?? '', /storyMissing/);
+});
+
+test('an accessibility warning carries violation details without failing', () => {
+  const { channel, preview } = startPreview();
+  channel.emit('storyFinished', {
+    status: 'success',
+    reporters: [
+      {
+        type: 'a11y',
+        status: 'warning',
+        result: {
+          violations: [
+            {
+              id: 'button-name',
+              help: 'Buttons must have discernible text',
+              nodes: [{ target: ['#trailing-icon'] }],
+            },
+          ],
+        },
+      },
+    ],
+  });
+  assert.equal(preview.storybookTestResult?.status, 'success');
+  assert.equal(
+    preview.storybookTestResult?.a11yWarnings?.[0],
+    'button-name: Buttons must have discernible text (#trailing-icon)',
+  );
 });
 
 test('a failed accessibility report includes the violation details', () => {

@@ -42,7 +42,13 @@ for (const { id, type, tags } of Object.values(entries)) {
     const result = await page.waitForFunction(
       () => globalThis.storybookTestResult,
     );
-    const { status, details, a11yStatus } = (await result.jsonValue())!;
+    const { status, details, a11yStatus, a11yWarnings } =
+      (await result.jsonValue())!;
+    if (a11yWarnings?.length) {
+      console.warn(
+        `Accessibility warnings for ${id}\n${a11yWarnings.join('\n')}`,
+      );
+    }
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
