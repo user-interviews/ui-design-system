@@ -27,6 +27,21 @@ const { entries } = JSON.parse(
 
 test.use({ viewport: defaultViewport });
 
+test('reports a browser startup error before Storybook initializes', async ({
+  page,
+}) => {
+  await page.route('**/iframe.html?*', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<script>throw new Error("Preview bootstrap failed")</script>',
+    }),
+  );
+
+  await expect(visitStory(page, 'uninitialized')).rejects.toThrow(
+    'Preview bootstrap failed',
+  );
+});
+
 for (const { id, type, tags } of Object.values(entries)) {
   if (type !== 'story' || !tags?.includes('test')) continue;
 
@@ -39,13 +54,10 @@ for (const { id, type, tags } of Object.values(entries)) {
 
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const response = await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-    expect(response?.ok()).toBe(true);
-    const result = await page.waitForFunction(
-      () => globalThis.storybookTestResult,
+    const { status, details, a11yStatus, a11yWarnings } = await visitStory(
+      page,
+      id,
     );
-    const { status, details, a11yStatus, a11yWarnings } =
-      (await result.jsonValue())!;
     if (a11yWarnings?.length) {
       console.warn(
         `Accessibility warnings for ${id}\n${a11yWarnings.join('\n')}`,
@@ -54,8 +66,6 @@ for (const { id, type, tags } of Object.values(entries)) {
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
-    expect(errors).toEqual([]);
-
     if (id === 'components-heading--default') {
       expect(
         a11yStatus,
@@ -70,7 +80,28 @@ for (const { id, type, tags } of Object.values(entries)) {
     )?.[1] as keyof typeof drawerSizes | undefined;
     if (size)
       await checkDrawer(page, drawerResponsiveWidths[drawerSizes[size]]);
+
+    expect(errors).toEqual([]);
   });
+}
+
+async function visitStory(page: Page, id: string) {
+  const pageError = page
+    .waitForEvent('pageerror', { timeout: 0 })
+    .then((error) => {
+      throw error;
+    });
+
+  const story = async () => {
+    const response = await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    expect(response?.ok()).toBe(true);
+    const result = await page.waitForFunction(
+      () => globalThis.storybookTestResult,
+    );
+    return (await result.jsonValue())!;
+  };
+
+  return Promise.race([pageError, story()]);
 }
 
 async function checkTooltip(page: Page) {
