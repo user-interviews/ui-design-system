@@ -5,8 +5,10 @@ import axe from 'axe-core';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import { drawerResponsiveWidths } from '../src/Drawer/drawerResponsiveWidths';
+import { unexpectedAccessibilityWarnings } from './accessibility-warnings.mts';
 import { captureStoryResult } from './story-preview.mts';
 
+import type { AccessibilityWarning } from './story-preview.mts';
 import type { Page, ViewportSize } from '@playwright/test';
 
 type StoryEntry = {
@@ -20,20 +22,6 @@ const defaultViewport = {
   width: Number.parseInt(MINIMAL_VIEWPORTS.desktop.styles.width, 10),
 };
 const drawerSizes = { small: 'sm', medium: 'md', large: 'lg' } as const;
-
-// Existing contrast, DateTimePicker and Drawer scroll warnings. Remove each
-// story when it passes the accessibility scan in Chromium.
-const storiesWithKnownAccessibilityWarnings = new Set([
-  'components-accordion--collapsed-text',
-  'components-button--brands',
-  'components-datetimepicker--enforced-input',
-  'components-datetimepicker--modal-portal',
-  'components-datetimepicker--time-selection',
-  'components-drawer--responsive-large',
-  'components-drawer--responsive-medium',
-  'components-drawer--responsive-small',
-  'components-pill--with-link',
-]);
 
 const { entries } = JSON.parse(
   readFileSync('storybook-static/index.json', 'utf8'),
@@ -77,20 +65,23 @@ for (const { id, type, tags } of Object.values(entries)) {
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
-    if (
-      a11yStatus === 'warning' &&
-      storiesWithKnownAccessibilityWarnings.has(id)
-    ) {
+    if (a11yStatus === 'warning' && a11yWarnings.length) {
       console.warn(
-        [`Accessibility warnings for ${id}`, ...a11yWarnings].join('\n'),
+        [
+          `Accessibility warnings for ${id}`,
+          ...formatAccessibilityWarnings(a11yWarnings),
+        ].join('\n'),
       );
+      expect(
+        formatAccessibilityWarnings(
+          unexpectedAccessibilityWarnings(id, a11yWarnings),
+        ),
+        `Unexpected Storybook accessibility warnings for ${id}`,
+      ).toEqual([]);
     } else {
       expect(
         a11yStatus,
-        [
-          `Expected a passing Storybook accessibility report for ${id}`,
-          ...a11yWarnings,
-        ].join('\n'),
+        `Expected a passing Storybook accessibility report for ${id}`,
       ).toBe('passed');
     }
 
@@ -104,6 +95,13 @@ for (const { id, type, tags } of Object.values(entries)) {
 
     expect(errors).toEqual([]);
   });
+}
+
+function formatAccessibilityWarnings(warnings: AccessibilityWarning[]) {
+  return warnings.map(
+    ({ rule, help, targets }) =>
+      `${rule}: ${help} (${targets.map((target) => target.join(' ')).join(', ')})`,
+  );
 }
 
 async function visitStory(page: Page, id: string) {

@@ -3,7 +3,10 @@ import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+import { unexpectedAccessibilityWarnings } from './accessibility-warnings.mts';
 import { captureStoryResult, storyViewport } from './story-preview.mts';
+
+import type { AccessibilityWarning } from './story-preview.mts';
 
 function startPreview() {
   const channel = new EventEmitter();
@@ -111,9 +114,44 @@ test('an accessibility warning carries violation details without failing', () =>
     ],
   });
   assert.equal(preview.storybookTestResult?.status, 'success');
-  assert.equal(
-    preview.storybookTestResult?.a11yWarnings?.[0],
-    'button-name: Buttons must have discernible text (#trailing-icon)',
+  assert.deepEqual(structuredClone(preview.storybookTestResult?.a11yWarnings), [
+    {
+      rule: 'button-name',
+      help: 'Buttons must have discernible text',
+      targets: [['#trailing-icon']],
+    },
+  ]);
+});
+
+test('a warning exception only matches its story, rule and target', () => {
+  const story = 'components-button--brands';
+  const target = '.btn-brand-google.btn-sm.Button:nth-child(1) > span';
+  const known: AccessibilityWarning = {
+    rule: 'color-contrast',
+    help: 'Contrast',
+    targets: [[target]],
+  };
+  const unknownRule: AccessibilityWarning = {
+    rule: 'button-name',
+    help: 'Name',
+    targets: [[target]],
+  };
+  const unknownTarget: AccessibilityWarning = {
+    ...known,
+    targets: [['#new-brand']],
+  };
+
+  assert.deepEqual(unexpectedAccessibilityWarnings(story, [known]), []);
+  assert.deepEqual(
+    unexpectedAccessibilityWarnings('components-button--default', [known]),
+    [known],
+  );
+  assert.deepEqual(
+    unexpectedAccessibilityWarnings(story, [
+      { ...known, targets: [...known.targets, ...unknownTarget.targets] },
+      unknownRule,
+    ]),
+    [unknownTarget, unknownRule],
   );
 });
 

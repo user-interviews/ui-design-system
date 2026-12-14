@@ -4,11 +4,17 @@ import type { Result } from 'axe-core';
 import type { Channel } from 'storybook/internal/channels';
 import type { ViewportMap, ViewportTypes } from 'storybook/viewport';
 
+export type AccessibilityWarning = {
+  rule: string;
+  help: string;
+  targets: Result['nodes'][number]['target'][];
+};
+
 type StoryResult = {
   status: string;
   details?: string;
   a11yStatus?: string;
-  a11yWarnings?: string[];
+  a11yWarnings?: AccessibilityWarning[];
 };
 type StoryFinished = {
   status: string;
@@ -95,7 +101,7 @@ export function captureStoryResult() {
       }
 
       channel.on('storyFinished', ({ status, reporters }: StoryFinished) => {
-        const a11yWarnings: string[] = [];
+        const a11yWarnings: AccessibilityWarning[] = [];
         for (const { type, status, result } of reporters ?? []) {
           if (type !== 'a11y') continue;
           if (status === 'failed') {
@@ -106,8 +112,11 @@ export function captureStoryResult() {
           }
           if (status === 'warning') {
             for (const { id, help, nodes } of result.violations ?? []) {
-              const targets = nodes.map(({ target }) => target.join(' '));
-              a11yWarnings.push(`${id}: ${help} (${targets.join(', ')})`);
+              a11yWarnings.push({
+                rule: id,
+                help,
+                targets: nodes.map(({ target }) => target),
+              });
             }
           }
         }
