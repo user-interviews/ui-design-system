@@ -21,6 +21,20 @@ const defaultViewport = {
 };
 const drawerSizes = { small: 'sm', medium: 'md', large: 'lg' } as const;
 
+// Existing contrast, DateTimePicker and Drawer scroll warnings. Remove each
+// story when it passes the accessibility scan in Chromium.
+const storiesWithKnownAccessibilityWarnings = new Set([
+  'components-accordion--collapsed-text',
+  'components-button--brands',
+  'components-datetimepicker--enforced-input',
+  'components-datetimepicker--modal-portal',
+  'components-datetimepicker--time-selection',
+  'components-drawer--responsive-large',
+  'components-drawer--responsive-medium',
+  'components-drawer--responsive-small',
+  'components-pill--with-link',
+]);
+
 const { entries } = JSON.parse(
   readFileSync('storybook-static/index.json', 'utf8'),
 ) as { entries: Record<string, StoryEntry> };
@@ -54,22 +68,29 @@ for (const { id, type, tags } of Object.values(entries)) {
 
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const { status, details, a11yStatus, a11yWarnings } = await visitStory(
-      page,
-      id,
-    );
-    if (a11yWarnings?.length) {
-      console.warn(
-        `Accessibility warnings for ${id}\n${a11yWarnings.join('\n')}`,
-      );
-    }
+    const {
+      status,
+      details,
+      a11yStatus,
+      a11yWarnings = [],
+    } = await visitStory(page, id);
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
-    if (id === 'components-heading--default') {
+    if (
+      a11yStatus === 'warning' &&
+      storiesWithKnownAccessibilityWarnings.has(id)
+    ) {
+      console.warn(
+        [`Accessibility warnings for ${id}`, ...a11yWarnings].join('\n'),
+      );
+    } else {
       expect(
         a11yStatus,
-        'Expected a passing Storybook accessibility report',
+        [
+          `Expected a passing Storybook accessibility report for ${id}`,
+          ...a11yWarnings,
+        ].join('\n'),
       ).toBe('passed');
     }
 
