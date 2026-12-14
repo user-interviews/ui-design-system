@@ -103,6 +103,7 @@ function responsiveWidthStory(
     },
     loaders: [
       () => {
+        if (!globalThis.setStorybookTestViewport) return;
         expect(window.innerWidth).toBe(viewportWidth);
       },
     ],
