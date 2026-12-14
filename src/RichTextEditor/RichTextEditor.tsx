@@ -394,20 +394,12 @@ const RichTextEditor = forwardRef(
         if (editor.isDestroyed) return;
 
         const { view } = editor;
-        let extensionAttributes = view.props.attributes;
-        const attributes = (state: EditorState) => {
-          const defaults =
-            typeof extensionAttributes === 'function'
-              ? extensionAttributes(state)
-              : extensionAttributes;
-          return {
-            ...(!view.editable && defaults?.role === 'textbox'
-              ? { 'aria-readonly': 'true' }
-              : {}),
-            ...defaults,
-            ...editableAriaAttributesRef.current,
-          };
-        };
+        let appliedAttributes:
+          | {
+              attributes: (state: EditorState) => Record<string, string>;
+              previous: typeof view.props.attributes;
+            }
+          | undefined;
         const applyAttributes = (refresh = false) => {
           if (
             applyEditableAriaRef.current !== applyAttributes ||
@@ -415,18 +407,39 @@ const RichTextEditor = forwardRef(
           )
             return;
 
-          if (view.props.attributes !== attributes) {
-            extensionAttributes = view.props.attributes;
-            view.setProps({ attributes });
-          } else if (refresh) {
-            view.updateState(view.state);
+          const previous = view.props.attributes;
+          if (appliedAttributes && previous === appliedAttributes.attributes) {
+            if (refresh) view.updateState(view.state);
+            return;
           }
+
+          // Extensions can wrap a captured callback. Each wrapper keeps its
+          // own predecessor, and only the current wrapper adds our ARIA.
+          const attributes = (state: EditorState) => {
+            const defaults =
+              typeof previous === 'function' ? previous(state) : previous;
+            if (
+              appliedAttributes?.attributes !== attributes ||
+              applyEditableAriaRef.current !== applyAttributes
+            )
+              return defaults ?? {};
+
+            return {
+              ...(!view.editable && defaults?.role === 'textbox'
+                ? { 'aria-readonly': 'true' }
+                : {}),
+              ...defaults,
+              ...editableAriaAttributesRef.current,
+            };
+          };
+          appliedAttributes = { attributes, previous };
+          view.setProps({ attributes });
         };
 
         // An extension can replace the view attributes through setOptions.
         // Reapply after the current ProseMirror update to avoid a nested update.
         const scheduleAttributes = () => {
-          if (view.props.attributes !== attributes)
+          if (view.props.attributes !== appliedAttributes?.attributes)
             queueMicrotask(applyAttributes);
         };
         applyEditableAriaRef.current = applyAttributes;
@@ -448,8 +461,9 @@ const RichTextEditor = forwardRef(
                 (candidate) => candidate !== plugin,
               ),
             }),
-            ...(view.props.attributes === attributes
-              ? { attributes: extensionAttributes }
+            ...(appliedAttributes &&
+            view.props.attributes === appliedAttributes.attributes
+              ? { attributes: appliedAttributes.previous }
               : {}),
           });
         };

@@ -206,6 +206,59 @@ describe('<RichTextEditor />', () => {
     },
   );
 
+  it('preserves editable ARIA when an extension wraps the view attributes', async () => {
+    const onCreate = jest.fn(({ editor }: { editor: Editor }) => {
+      editor.setOptions({
+        editorProps: { attributes: { 'aria-label': 'Extension label' } },
+      });
+    });
+    const customExtensions = [
+      Extension.create({ name: 'wrapAttributes', onCreate }),
+    ];
+    const { rerender } = render(
+      <Setup
+        ariaAttributes={{ 'aria-label': 'Message', 'aria-required': true }}
+        ariaAttributesTarget="editable"
+        customExtensions={customExtensions}
+      />,
+    );
+
+    const textbox = await screen.findByRole('textbox', { name: 'Message' });
+    await waitFor(() => expect(onCreate).toHaveBeenCalled());
+    const [[{ editor }]] = onCreate.mock.calls;
+    const previous = editor.view.props.attributes;
+
+    act(() => {
+      editor.setOptions({
+        editorProps: {
+          attributes: (state) => ({
+            ...(typeof previous === 'function' ? previous(state) : previous),
+            'aria-description': 'Extension description',
+          }),
+        },
+      });
+    });
+
+    await waitFor(() =>
+      expect(textbox).toHaveAccessibleDescription('Extension description'),
+    );
+    expect(textbox).toHaveAccessibleName('Message');
+
+    rerender(
+      <Setup
+        ariaAttributes={{ 'aria-required': true }}
+        ariaAttributesTarget="editable"
+        customExtensions={customExtensions}
+      />,
+    );
+    expect(textbox).toHaveAccessibleName('Extension label');
+
+    rerender(<Setup customExtensions={customExtensions} />);
+    expect(textbox).toHaveAccessibleName('Extension label');
+    expect(textbox).toHaveAccessibleDescription('Extension description');
+    expect(textbox).not.toHaveAttribute('aria-required');
+  });
+
   it('exposes one named textbox and updates its ARIA attributes', async () => {
     const customExtensions = [
       Extension.create({
