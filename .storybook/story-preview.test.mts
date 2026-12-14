@@ -4,7 +4,11 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 import { unexpectedAccessibilityWarnings } from './accessibility-warnings.mts';
-import { captureStoryResult, storyViewport } from './story-preview.mts';
+import {
+  captureStoryResult,
+  prepareStorybookTest,
+  storyViewport,
+} from './story-preview.mts';
 
 import type { AccessibilityWarning } from './story-preview.mts';
 
@@ -39,6 +43,31 @@ test('a story uses the dimensions and rotation of its configured viewport', () =
     { width: 819, height: 460 },
   );
   assert.equal(storyViewport({ globals: {}, parameters }), undefined);
+});
+
+test('a story cannot narrow the axe scan in Playwright', async (t) => {
+  const overrides = {
+    context: '#unrelated-element',
+    config: { rules: [{ id: 'label', enabled: false }] },
+    options: { runOnly: ['html-has-lang'] },
+  };
+  await prepareStorybookTest({ globals: {}, parameters: { a11y: overrides } });
+
+  globalThis.setStorybookTestViewport = t.mock.fn(async () => {});
+  t.after(() => {
+    globalThis.setStorybookTestViewport = undefined;
+  });
+  for (const [key, value] of Object.entries(overrides)) {
+    await assert.rejects(
+      prepareStorybookTest({
+        globals: {},
+        parameters: { a11y: { [key]: value } },
+      }),
+      {
+        message: `Storybook tests require the default axe scan. Remove a11y.${key} from this story.`,
+      },
+    );
+  }
 });
 
 test('a render exception takes precedence over a successful completion', () => {

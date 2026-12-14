@@ -1,18 +1,12 @@
 import colors from '../src/Styles/colors/palette';
-import { storyViewport } from './story-preview.mts';
+import { prepareStorybookTest } from './story-preview.mts';
 
 import '../scss/global.scss';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const preview = {
-  loaders: [
-    async (context) => {
-      if (!globalThis.setStorybookTestViewport) return;
-      // Storybook awaits project loaders before component and story loaders.
-      const viewport = storyViewport(context);
-      if (viewport) await globalThis.setStorybookTestViewport(viewport);
-    },
-  ],
+  // Storybook awaits project loaders before component and story loaders.
+  loaders: [prepareStorybookTest],
 
   parameters: {
     backgrounds: {

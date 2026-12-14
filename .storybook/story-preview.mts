@@ -1,5 +1,6 @@
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
+import type { A11yTypes } from '@storybook/addon-a11y';
 import type { Result } from 'axe-core';
 import type { Channel } from 'storybook/internal/channels';
 import type { ViewportMap, ViewportTypes } from 'storybook/viewport';
@@ -30,6 +31,24 @@ declare global {
   var setStorybookTestViewport:
     | ((viewport: { width: number; height: number }) => Promise<void>)
     | undefined;
+}
+
+export async function prepareStorybookTest(
+  context: ViewportTypes & Pick<A11yTypes, 'parameters'>,
+) {
+  const setViewport = globalThis.setStorybookTestViewport;
+  if (!setViewport) return;
+
+  for (const key of ['context', 'config', 'options'] as const) {
+    if (context.parameters.a11y?.[key] !== undefined) {
+      throw new Error(
+        `Storybook tests require the default axe scan. Remove a11y.${key} from this story.`,
+      );
+    }
+  }
+
+  const viewport = storyViewport(context);
+  if (viewport) await setViewport(viewport);
 }
 
 export function storyViewport({ globals, parameters }: ViewportTypes) {
