@@ -316,6 +316,13 @@ const RichTextEditor = forwardRef(
     const editor = useEditor({
       extensions: editorExtensions,
       content: initialValue,
+      editorProps: {
+        attributes: Object.fromEntries(
+          Object.entries(ariaAttributes ?? {})
+            .filter(([, value]) => value != null)
+            .map(([name, value]) => [name, String(value)]),
+        ),
+      },
       onUpdate: ({ editor: ttEditor }) => {
         hasEmittedInitialContentRef.current = true;
         onChange(
@@ -389,8 +396,6 @@ const RichTextEditor = forwardRef(
             },
           )}
           editor={editor}
-          role="textbox"
-          {...ariaAttributes}
         />
         {!!characterLimit && (
           <RichTextEditorCharacterCount

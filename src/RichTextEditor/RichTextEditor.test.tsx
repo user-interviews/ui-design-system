@@ -52,15 +52,7 @@ describe('<RichTextEditor />', () => {
 
   const elements = {
     textbox: {
-      // The latest tiptap seems to be applying "textbox" role to two elements, parent and child now
-      // so just going to grab the innermost one that has contenteditable attribute...
-      // note that this might be a tiptap bug? so be ready if this has to be undone
-      find: () =>
-        screen
-          .findAllByRole('textbox')
-          .then((elems) =>
-            elems.find((element) => element.hasAttribute('contenteditable')),
-          ),
+      find: () => screen.findByRole('textbox'),
     },
     allButtons: {
       findAll: () => screen.findAllByRole('button'),
@@ -106,6 +98,29 @@ describe('<RichTextEditor />', () => {
     await waitFor(() => screen.getByRole('button', { name: /bold/i }));
 
     expect(asFragment()).toMatchSnapshot();
+  });
+
+  it('exposes one named textbox and updates its ARIA attributes', async () => {
+    const { rerender } = render(
+      <Setup
+        ariaAttributes={{ 'aria-label': 'Message', 'aria-required': true }}
+      />,
+    );
+
+    const textbox = await screen.findByRole('textbox', { name: 'Message' });
+    expect(screen.getAllByRole('textbox')).toEqual([textbox]);
+    expect(textbox).toHaveAttribute('contenteditable', 'true');
+    expect(textbox).toHaveAttribute('aria-required', 'true');
+
+    rerender(
+      <Setup
+        ariaAttributes={{ 'aria-label': 'Reply', 'aria-invalid': false }}
+      />,
+    );
+
+    expect(await screen.findByRole('textbox', { name: 'Reply' })).toBe(textbox);
+    expect(textbox).not.toHaveAttribute('aria-required');
+    expect(textbox).toHaveAttribute('aria-invalid', 'false');
   });
 
   describe('given an initial value', () => {
