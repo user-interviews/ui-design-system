@@ -50,22 +50,24 @@ test('reports a browser startup error before Storybook initializes', async ({
   );
 });
 
-test('renders the small Drawer breakpoint story without the viewport bridge', async ({
-  page,
-}) => {
-  await page.addInitScript(captureStoryResult);
-
-  const { status, details } = await visitStory(
+for (const boundary of ['below', 'above']) {
+  test(`renders the small Drawer ${boundary} breakpoint story without the viewport bridge`, async ({
     page,
-    'interaction-tests-drawer--small-above-breakpoint',
-  );
+  }) => {
+    await page.addInitScript(captureStoryResult);
 
-  expect(status, details).toBe('success');
-  await expect(page.locator('.Drawer--visible')).toHaveCSS(
-    'width',
-    `${drawerResponsiveWidths.sm}px`,
-  );
-});
+    const { status, details } = await visitStory(
+      page,
+      `interaction-tests-drawer--small-${boundary}-breakpoint`,
+    );
+
+    expect(status, details).toBe('success');
+    await expect(page.locator('.Drawer--visible')).toHaveCSS(
+      'width',
+      `${drawerResponsiveWidths.sm}px`,
+    );
+  });
+}
 
 for (const { id } of stories) {
   test(id, async ({ page }) => {

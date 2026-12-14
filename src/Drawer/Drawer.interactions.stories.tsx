@@ -90,7 +90,6 @@ function responsiveWidthStory(
 ): Story {
   const width = drawerResponsiveWidths[size];
   const viewportWidth = boundary === 'below' ? width - 1 : width + 1;
-  const expectedWidth = boundary === 'below' ? viewportWidth : width;
 
   return {
     ...ResponsiveWidthsExample,
@@ -111,6 +110,10 @@ function responsiveWidthStory(
       const drawer = getDrawer(canvasElement);
 
       await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+      const expectedWidth = Math.min(
+        width,
+        globalThis.setStorybookTestViewport ? viewportWidth : window.innerWidth,
+      );
       await expect(drawer).toHaveStyle({ width: `${expectedWidth}px` });
     },
   };
