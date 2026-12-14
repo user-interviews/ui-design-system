@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { expect } from 'storybook/test';
 
 import {
   Table,
@@ -17,6 +18,8 @@ import CheckboxButton from '../CheckboxButton';
 import { faFileAlt, faEllipsisV, faThumbtack } from '../font_awesome/solid';
 import { Pill } from '../Pill';
 import mdx from './Table.mdx';
+
+import type { StoryContext } from '@storybook/react-webpack5';
 
 export default {
   title: 'Components/Table',
@@ -511,7 +514,6 @@ export function TableOnCard() {
     >
       <div
         aria-label="Participants"
-        id="some-table-container"
         role="region"
         style={{
           display: 'block',
@@ -558,7 +560,6 @@ export function TableOnCardNoPadding() {
     <Card noPadding size="sm">
       <div
         aria-label="Participants"
-        id="some-table-container"
         role="region"
         style={{
           display: 'block',
@@ -903,30 +904,65 @@ export function TableWithFooter() {
   );
 }
 
-export function TableWithMultipleSelect() {
+function useParticipantSelection() {
+  const checkboxId = useId();
+  const selectAllRef = useRef<HTMLInputElement>(null);
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [isSelectAllCheckboxChecked, setIsSelectAllCheckboxChecked] =
-    useState(false);
+  const allSelected = selectedRows.length === data.length;
+  const isSelected = (id: number) => selectedRows.includes(id);
 
-  const handleCheckboxSelectSingle = (id) => {
-    if (!selectedRows.includes(id)) {
-      setSelectedRows((oldArray) => [...oldArray, id]);
-    } else if (selectedRows.includes(id)) {
-      setSelectedRows(selectedRows.filter((item) => item !== id));
-    }
+  const toggleRow = (id: number) => {
+    setSelectedRows((rows) =>
+      rows.includes(id) ? rows.filter((item) => item !== id) : [...rows, id],
+    );
   };
 
-  const handleCheckboxSelectAll = (rowData) => {
-    setIsSelectAllCheckboxChecked((prev) => !prev);
-
-    if (selectedRows.length > 0 && isSelectAllCheckboxChecked) {
-      setSelectedRows([]);
-    } else {
-      setSelectedRows(rowData.map((row) => row.id));
-    }
+  return {
+    isSelected,
+    toggleRow,
+    selectAllProps: {
+      'aria-label': 'Select all participants',
+      checked: allSelected,
+      id: `${checkboxId}-all`,
+      indeterminate: selectedRows.length > 0 && !allSelected,
+      onChange: () =>
+        setSelectedRows(allSelected ? [] : data.map(({ id }) => id)),
+      ref: selectAllRef,
+    },
+    participantCheckboxProps: ({ id, email }: (typeof data)[number]) => ({
+      'aria-label': `Select ${email}`,
+      checked: isSelected(id),
+      id: `${checkboxId}-${id}`,
+      onChange: () => toggleRow(id),
+      onClick: (event: React.MouseEvent) => event.stopPropagation(),
+    }),
   };
+}
 
-  const isChecked = (id) => selectedRows.includes(id);
+async function checkParticipantSelection({ canvas, userEvent }: StoryContext) {
+  const selectAll = canvas.getByRole('checkbox', {
+    name: 'Select all participants',
+  });
+  const participant = canvas.getByRole('checkbox', {
+    name: `Select ${data[0].email}`,
+  });
+
+  await userEvent.click(selectAll);
+  await expect(participant).toBeChecked();
+  participant.focus();
+  await userEvent.keyboard('[Space]');
+  await expect(participant).not.toBeChecked();
+  await expect(selectAll).toBePartiallyChecked();
+  await userEvent.click(selectAll);
+  await expect(selectAll).toBeChecked();
+  await expect(participant).toBeChecked();
+  await userEvent.click(selectAll);
+  await expect(participant).not.toBeChecked();
+}
+
+export function TableWithMultipleSelect() {
+  const { isSelected, toggleRow, selectAllProps, participantCheckboxProps } =
+    useParticipantSelection();
 
   return (
     <Table>
@@ -934,11 +970,7 @@ export function TableWithMultipleSelect() {
         <TableRow>
           <TableCell header>
             <span className="visually-hidden">Selection</span>
-            <CheckboxButton
-              aria-label="Select all participants"
-              id="select-all"
-              onChange={() => handleCheckboxSelectAll(data)}
-            />
+            <CheckboxButton {...selectAllProps} />
           </TableCell>
           <TableCell header>Email</TableCell>
           <TableCell header>First name</TableCell>
@@ -954,16 +986,11 @@ export function TableWithMultipleSelect() {
           <TableRow
             clickable
             key={row.id}
-            selected={selectedRows.includes(row.id)}
-            onClick={() => handleCheckboxSelectSingle(row.id)}
+            selected={isSelected(row.id)}
+            onClick={() => toggleRow(row.id)}
           >
             <TableCell>
-              <CheckboxButton
-                aria-label={`Select ${row.email}`}
-                checked={isChecked(row.id)}
-                id={`select-${row.id}`}
-                onChange={() => handleCheckboxSelectSingle(row.id)}
-              />
+              <CheckboxButton {...participantCheckboxProps(row)} />
             </TableCell>
             <TableCell>{row.email}</TableCell>
             <TableCell>{row.firstName}</TableCell>
@@ -978,31 +1005,11 @@ export function TableWithMultipleSelect() {
     </Table>
   );
 }
+TableWithMultipleSelect.play = checkParticipantSelection;
 
 export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [isSelectAllCheckboxChecked, setIsSelectAllCheckboxChecked] =
-    useState(false);
-
-  const handleCheckboxSelectSingle = (id) => {
-    if (!selectedRows.includes(id)) {
-      setSelectedRows((oldArray) => [...oldArray, id]);
-    } else if (selectedRows.includes(id)) {
-      setSelectedRows(selectedRows.filter((item) => item !== id));
-    }
-  };
-
-  const handleCheckboxSelectAll = (rowData) => {
-    setIsSelectAllCheckboxChecked((prev) => !prev);
-
-    if (selectedRows.length > 0 && isSelectAllCheckboxChecked) {
-      setSelectedRows([]);
-    } else {
-      setSelectedRows(rowData.map((row) => row.id));
-    }
-  };
-
-  const isChecked = (id) => selectedRows.includes(id);
+  const { isSelected, toggleRow, selectAllProps, participantCheckboxProps } =
+    useParticipantSelection();
 
   const [isStickyColumn, setIsStickyColumn] = useState(true);
 
@@ -1021,11 +1028,7 @@ export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
             stickyLeft
           >
             <span className="visually-hidden">Selection</span>
-            <CheckboxButton
-              aria-label="Select all participants"
-              id="select-all"
-              onChange={() => handleCheckboxSelectAll(data)}
-            />
+            <CheckboxButton {...selectAllProps} />
           </TableCell>
           <TableCell
             header
@@ -1061,20 +1064,15 @@ export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
           <TableRow
             clickable
             key={row.id}
-            selected={selectedRows.includes(row.id)}
-            onClick={() => handleCheckboxSelectSingle(row.id)}
+            selected={isSelected(row.id)}
+            onClick={() => toggleRow(row.id)}
           >
             <TableCell
               stickyColumn={isStickyColumn}
               stickyColumnOffsetX={0}
               stickyLeft
             >
-              <CheckboxButton
-                aria-label={`Select ${row.email}`}
-                checked={isChecked(row.id)}
-                id={`select-${row.id}`}
-                onChange={() => handleCheckboxSelectSingle(row.id)}
-              />
+              <CheckboxButton {...participantCheckboxProps(row)} />
             </TableCell>
             <TableCell
               stickyColumn={isStickyColumn}
@@ -1101,6 +1099,8 @@ export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
     </Table>
   );
 }
+TableWithMultipleSelectAndMultipleStickyColumnsAndHeader.play =
+  checkParticipantSelection;
 
 export function TableWithSorting() {
   return (
