@@ -26,6 +26,12 @@ const drawerSizes = { small: 'sm', medium: 'md', large: 'lg' } as const;
 const { entries } = JSON.parse(
   readFileSync('storybook-static/index.json', 'utf8'),
 ) as { entries: Record<string, StoryEntry> };
+const stories = Object.values(entries).filter(
+  ({ type, tags }) => type === 'story' && tags?.includes('test'),
+);
+if (!stories.length) {
+  throw new Error('Storybook index contains no stories tagged "test"');
+}
 
 test.use({ viewport: defaultViewport });
 
@@ -44,9 +50,7 @@ test('reports a browser startup error before Storybook initializes', async ({
   );
 });
 
-for (const { id, type, tags } of Object.values(entries)) {
-  if (type !== 'story' || !tags?.includes('test')) continue;
-
+for (const { id } of stories) {
   test(id, async ({ page }) => {
     await page.exposeFunction(
       'setStorybookTestViewport',
