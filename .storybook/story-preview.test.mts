@@ -38,6 +38,18 @@ test('a preview startup error fails without a completion event', () => {
   );
 });
 
+test('a preview startup error keeps the event name when its payload cannot be serialized', () => {
+  const circular = { self: {} };
+  circular.self = circular;
+
+  for (const payload of [circular, BigInt(1)]) {
+    const { channel, preview } = startPreview();
+    channel.emit('configError', payload);
+    assert.equal(preview.storybookTestResult?.status, 'error');
+    assert.equal(preview.storybookTestResult?.details, 'configError');
+  }
+});
+
 test('a story can complete with a passing accessibility report', () => {
   const { channel, preview } = startPreview();
   channel.emit('storyFinished', {

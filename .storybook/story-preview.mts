@@ -22,17 +22,24 @@ declare global {
 
 export function captureStoryResult() {
   const fail = (event: string, payload?: unknown) => {
-    const details = JSON.stringify(payload, (_key, value) =>
-      value instanceof Error
-        ? { message: value.message, stack: value.stack }
-        : value,
-    );
-    globalThis.storybookTestResult = {
+    const failure = {
       status: 'error',
-      details: [globalThis.storybookTestResult?.details, event, details]
+      details: [globalThis.storybookTestResult?.details, event]
         .filter(Boolean)
         .join('\n'),
     };
+    globalThis.storybookTestResult = failure;
+
+    try {
+      const details = JSON.stringify(payload, (_key, value) =>
+        value instanceof Error
+          ? { message: value.message, stack: value.stack }
+          : value,
+      );
+      if (details) failure.details += `\n${details}`;
+    } catch {
+      // The event name is still available for payloads JSON cannot serialize.
+    }
   };
 
   let channel: Channel | undefined;
