@@ -274,10 +274,10 @@ export const AdditionalActions: Story = {
           onPrimaryAction={() => null}
           onSecondaryAction={onRequestClose}
         >
-          <Button variant="transparent">
+          <Button aria-label="Previous item" variant="transparent">
             <FontAwesomeIcon icon={faChevronLeft} />
           </Button>
-          <Button variant="transparent">
+          <Button aria-label="Next item" variant="transparent">
             <FontAwesomeIcon icon={faChevronRight} />
           </Button>
         </DrawerFooter>

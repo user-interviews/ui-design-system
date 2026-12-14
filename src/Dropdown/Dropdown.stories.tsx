@@ -66,7 +66,11 @@ export function Sizes() {
   return (
     <>
       <Dropdown>
-        <DropdownToggle size="sm" variant="outline-primary">
+        <DropdownToggle
+          ariaLabel="Small toggle"
+          size="sm"
+          variant="outline-primary"
+        >
           Small toggle
         </DropdownToggle>
         <DropdownMenu>
@@ -80,7 +84,11 @@ export function Sizes() {
       </Dropdown>
       <br />
       <Dropdown>
-        <DropdownToggle size="lg" variant="outline-primary">
+        <DropdownToggle
+          ariaLabel="Large toggle"
+          size="lg"
+          variant="outline-primary"
+        >
           Large toggle
         </DropdownToggle>
         <DropdownMenu>
@@ -137,7 +145,7 @@ export function IconSwap() {
 export function UnstyledToggle() {
   return (
     <Dropdown>
-      <DropdownToggle removeCaret unstyled>
+      <DropdownToggle ariaLabel="Team A Organization" removeCaret unstyled>
         <div
           style={{
             padding: '12px',

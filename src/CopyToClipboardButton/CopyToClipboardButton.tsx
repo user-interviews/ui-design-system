@@ -40,7 +40,7 @@ function CopyToClipboardButton({
     <div className="CopyToClipboardButton">
       <CopyToClipboard text={copyText} onCopy={handleClickCopy}>
         <TrackedButton
-          aria-label="Copy to clipboard"
+          aria-label={displayText || 'Copy to clipboard'}
           className={classNames('CopyToClipboardButton', 'btn', {
             'btn-outline-secondary': variant === ButtonVariants.SECONDARY,
           })}

@@ -319,7 +319,9 @@ export function Default() {
     <Table>
       <TableHead>
         <TableRow>
-          <TableCell header />
+          <TableCell header>
+            <span className="visually-hidden">New participant</span>
+          </TableCell>
           <TableCell header>Status</TableCell>
           <TableCell header>Email</TableCell>
           <TableCell header>First name</TableCell>
@@ -430,7 +432,9 @@ export function TableNoHoverState() {
     <Table>
       <TableHead>
         <TableRow>
-          <TableCell header />
+          <TableCell header>
+            <span className="visually-hidden">New participant</span>
+          </TableCell>
           <TableCell header>Status</TableCell>
           <TableCell header>Email</TableCell>
           <TableCell header>First name</TableCell>
@@ -506,7 +510,9 @@ export function TableOnCard() {
       title="Email Template Sets"
     >
       <div
+        aria-label="Participants"
         id="some-table-container"
+        role="region"
         style={{
           display: 'block',
           maxWidth: 'fit-content',
@@ -514,6 +520,7 @@ export function TableOnCard() {
           overflowY: 'auto',
           whiteSpace: 'nowrap',
         }}
+        tabIndex={0}
       >
         <Table>
           <TableHead>
@@ -550,7 +557,9 @@ export function TableOnCardNoPadding() {
   return (
     <Card noPadding size="sm">
       <div
+        aria-label="Participants"
         id="some-table-container"
+        role="region"
         style={{
           display: 'block',
           maxWidth: 'fit-content',
@@ -558,6 +567,7 @@ export function TableOnCardNoPadding() {
           overflowY: 'auto',
           whiteSpace: 'nowrap',
         }}
+        tabIndex={0}
       >
         <Table>
           <TableHead>
@@ -608,6 +618,8 @@ const editButton = () => (
 function PinButton({ isPinActive, ...props }) {
   return (
     <button
+      aria-label="Pin columns"
+      aria-pressed={isPinActive}
       style={{
         background: 'none',
         border: 'none',
@@ -707,6 +719,7 @@ export function TableWithStickyColumnAndHeader() {
             Email{' '}
             <span style={{ float: 'right' }}>
               <PinButton
+                aria-label="Pin email column"
                 isPinActive={isStickyColumn}
                 onClick={handlePinClick}
               />
@@ -920,8 +933,10 @@ export function TableWithMultipleSelect() {
       <TableHead>
         <TableRow>
           <TableCell header>
+            <span className="visually-hidden">Selection</span>
             <CheckboxButton
-              id="checkbox"
+              aria-label="Select all participants"
+              id="select-all"
               onChange={() => handleCheckboxSelectAll(data)}
             />
           </TableCell>
@@ -944,8 +959,9 @@ export function TableWithMultipleSelect() {
           >
             <TableCell>
               <CheckboxButton
+                aria-label={`Select ${row.email}`}
                 checked={isChecked(row.id)}
-                id="checkbox"
+                id={`select-${row.id}`}
                 onChange={() => handleCheckboxSelectSingle(row.id)}
               />
             </TableCell>
@@ -1004,8 +1020,10 @@ export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
             stickyColumnOffsetX={0}
             stickyLeft
           >
+            <span className="visually-hidden">Selection</span>
             <CheckboxButton
-              id="checkbox"
+              aria-label="Select all participants"
+              id="select-all"
               onChange={() => handleCheckboxSelectAll(data)}
             />
           </TableCell>
@@ -1052,8 +1070,9 @@ export function TableWithMultipleSelectAndMultipleStickyColumnsAndHeader() {
               stickyLeft
             >
               <CheckboxButton
+                aria-label={`Select ${row.email}`}
                 checked={isChecked(row.id)}
-                id="checkbox"
+                id={`select-${row.id}`}
                 onChange={() => handleCheckboxSelectSingle(row.id)}
               />
             </TableCell>
@@ -1152,7 +1171,9 @@ export function TableWithCompactOption() {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell header />
+            <TableCell header>
+              <span className="visually-hidden">New participant</span>
+            </TableCell>
             <TableCell header>Email</TableCell>
             <TableCell header>First name</TableCell>
             <TableCell header>Last name</TableCell>

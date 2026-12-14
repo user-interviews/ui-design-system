@@ -204,7 +204,7 @@ export function CustomOptionWithDescriptionAndCheckbox() {
             <Option {...props} boldLabel description={props.data.description} />
           ),
         }}
-        inputId="custom-option-with-description-select"
+        inputId="custom-option-with-description-and-checkbox-select"
         options={options}
         onChange={onChange}
       />
