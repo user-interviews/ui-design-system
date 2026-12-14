@@ -21,6 +21,7 @@ export function Default() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       id="text-editor"
       onChange={() => null}
     />
@@ -34,6 +35,7 @@ export function ARIAAttributes() {
         'aria-label': 'Rich Text Editor',
         'aria-required': true,
       }}
+      ariaAttributesTarget="editable"
       id="text-editor"
       onChange={() => null}
     />
@@ -44,6 +46,7 @@ export function AvailableActions() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       availableActions={[
         RichTextEditorActions.BOLD,
         RichTextEditorActions.ITALIC,
@@ -58,6 +61,7 @@ export function LinkOnlyActions() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       availableActions={[RichTextEditorActions.LINK]}
       id="link-only-editor"
       initialValue="<p>Select this text and add a link.</p>"
@@ -70,6 +74,7 @@ export function UnlinkOnlyActions() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       availableActions={[RichTextEditorActions.UNLINK]}
       id="unlink-only-editor"
       initialValue="<p><a href='https://example.com'>Existing linked text</a> followed by plain text. Select the link to unlink it, type at its boundary, paste a URL, or drag it to test unlink-only behavior.</p>"
@@ -82,6 +87,7 @@ export function NoActions() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       availableActions={[]}
       id="no-actions-editor"
       initialValue="<p>This editor has no formatting toolbar.</p>"
@@ -94,6 +100,7 @@ export function CharacterLimit() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       characterLimit={140}
       id="text-editor"
       onChange={() => null}
@@ -105,6 +112,7 @@ export function OneLine() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       id="text-editor"
       isOneLine
       onChange={() => null}
@@ -122,6 +130,7 @@ export function EditableToggle() {
       </Button>
       <RichTextEditor
         ariaAttributes={editorLabel}
+        ariaAttributesTarget="editable"
         editable={editable}
         id="editable-toggle-editor"
         initialValue="<p>Toggle the editor between read-only and editable.</p>"
@@ -139,6 +148,7 @@ export function InitialValueAndSanitization() {
       <RichTextEditor
         allowedTags={['p']}
         ariaAttributes={editorLabel}
+        ariaAttributesTarget="editable"
         id="initial-value-editor"
         initialValue="<p><strong>Hello</strong> from the initial value.</p><script>bad()</script>"
         onChange={setValue}
@@ -153,6 +163,7 @@ export function Error() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       hasErrors
       id="text-editor"
       onChange={() => null}
@@ -172,6 +183,7 @@ export function SetContent() {
       <Button onClick={handleClick}>Set content to "Oh hey"</Button>
       <RichTextEditor
         ariaAttributes={editorLabel}
+        ariaAttributesTarget="editable"
         id="text-editor"
         ref={ref}
         onChange={() => null}
@@ -192,6 +204,7 @@ export function SetContentBeforeEditorReady() {
   return (
     <RichTextEditor
       ariaAttributes={editorLabel}
+      ariaAttributesTarget="editable"
       id="queued-content-editor"
       ref={ref}
       onChange={() => null}
@@ -209,6 +222,7 @@ export function ClearContentWithRef() {
       </Button>
       <RichTextEditor
         ariaAttributes={editorLabel}
+        ariaAttributesTarget="editable"
         id="clear-content-editor"
         initialValue="<p>Clear this content with the button.</p>"
         ref={ref}

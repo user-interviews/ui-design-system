@@ -52,7 +52,10 @@ describe('<RichTextEditor />', () => {
 
   const elements = {
     textbox: {
-      find: () => screen.findByRole('textbox'),
+      find: async () =>
+        (await screen.findAllByRole('textbox')).find((element) =>
+          element.hasAttribute('contenteditable'),
+        ),
     },
     allButtons: {
       findAll: () => screen.findAllByRole('button'),
@@ -100,10 +103,63 @@ describe('<RichTextEditor />', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it('keeps ARIA state on the wrapper by default', async () => {
+    const { container } = render(
+      <Setup
+        ariaAttributes={{ 'aria-invalid': true, 'aria-label': 'Message' }}
+        className="message-editor"
+      />,
+    );
+
+    const wrapper = await screen.findByRole('textbox', { name: 'Message' });
+    expect(
+      container.querySelector('.message-editor[aria-invalid="true"]'),
+    ).toBe(wrapper);
+    expect(wrapper).not.toHaveAttribute('contenteditable');
+  });
+
+  it.each(['wrapper', 'editable'] as const)(
+    'preserves custom extension editor props with the %s target',
+    async (ariaAttributesTarget) => {
+      const handleKeyDown = jest.fn(() => false);
+      const customExtensions = [
+        Extension.create({
+          name: 'labelEditor',
+          onCreate() {
+            this.editor.setOptions({
+              editorProps: {
+                attributes: () => ({ 'aria-label': 'Extension label' }),
+                handleKeyDown,
+              },
+            });
+          },
+        }),
+      ];
+      const props = { ariaAttributesTarget, customExtensions };
+      const { rerender } = render(<Setup {...props} />);
+      const editable = await screen.findByRole('textbox', {
+        name: 'Extension label',
+      });
+
+      rerender(
+        <Setup
+          {...props}
+          ariaAttributes={{ 'aria-required': true }}
+          hasErrors
+        />,
+      );
+
+      expect(editable).toHaveAccessibleName('Extension label');
+      fireEvent.keyDown(editable, { key: 'a' });
+      expect(handleKeyDown).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('exposes one named textbox and updates its ARIA attributes', async () => {
     const { rerender } = render(
       <Setup
         ariaAttributes={{ 'aria-label': 'Message', 'aria-required': true }}
+        ariaAttributesTarget="editable"
       />,
     );
 
@@ -115,12 +171,21 @@ describe('<RichTextEditor />', () => {
     rerender(
       <Setup
         ariaAttributes={{ 'aria-label': 'Reply', 'aria-invalid': false }}
+        ariaAttributesTarget="editable"
       />,
     );
 
     expect(await screen.findByRole('textbox', { name: 'Reply' })).toBe(textbox);
     expect(textbox).not.toHaveAttribute('aria-required');
     expect(textbox).toHaveAttribute('aria-invalid', 'false');
+
+    rerender(<Setup ariaAttributes={{ 'aria-label': 'Reply' }} />);
+
+    expect(screen.getByRole('textbox', { name: 'Reply' })).toContainElement(
+      textbox,
+    );
+    expect(textbox).not.toHaveAttribute('aria-label');
+    expect(textbox).not.toHaveAttribute('aria-invalid');
   });
 
   describe('given an initial value', () => {

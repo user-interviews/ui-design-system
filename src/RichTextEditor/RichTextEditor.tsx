@@ -28,7 +28,7 @@ import {
   type MarkType,
   type Node as ProseMirrorNode,
 } from '@tiptap/pm/model';
-import { Plugin } from '@tiptap/pm/state';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import classNames from 'classnames';
 import sanitizeHtml from 'sanitize-html';
@@ -45,6 +45,8 @@ import RichTextEditorMenuBar from './RichTextEditorMenuBar';
 import type { IOptions } from 'sanitize-html';
 
 import './RichTextEditor.scss';
+
+const editableAriaPluginKey = new PluginKey('richTextEditorAria');
 
 const ExtendedLink = Link.extend({
   addKeyboardShortcuts() {
@@ -145,11 +147,12 @@ export type RichTextEditorProps = {
   */
   allowedTags?: string[];
   /**
-    ARIA attributes to pass along to the text editor field
-    for accessibility purposes. The keys of the object should be valid
-    ARIA attributes.
+    ARIA attributes for the editor. Use ariaAttributesTarget to apply them
+    to the editable textbox.
   */
   ariaAttributes?: AriaAttributes;
+  /** Where ariaAttributes are applied. Defaults to the field wrapper. */
+  ariaAttributesTarget?: 'wrapper' | 'editable';
   /**
    Which actions to include in the taskbar. Available as constants.
    Current options are BOLD, ITALIC, LINK, UNLINK, UNORDERED_LIST and ORDERED_LIST
@@ -233,6 +236,7 @@ const RichTextEditor = forwardRef(
       allowedAttributes,
       allowedTags,
       ariaAttributes,
+      ariaAttributesTarget = 'wrapper',
       availableActions = RichTextEditorDefaultActionsArray,
       editable = true,
       characterLimit,
@@ -312,17 +316,12 @@ const RichTextEditor = forwardRef(
 
     const pendingContentRef = useRef<{ content: string | null } | null>(null);
     const hasEmittedInitialContentRef = useRef(false);
+    const editableAriaAttributesRef = useRef<Record<string, string>>({});
+    const ariaAttributesOnEditable = ariaAttributesTarget === 'editable';
 
     const editor = useEditor({
       extensions: editorExtensions,
       content: initialValue,
-      editorProps: {
-        attributes: Object.fromEntries(
-          Object.entries(ariaAttributes ?? {})
-            .filter(([, value]) => value != null)
-            .map(([name, value]) => [name, String(value)]),
-        ),
-      },
       onUpdate: ({ editor: ttEditor }) => {
         hasEmittedInitialContentRef.current = true;
         onChange(
@@ -376,6 +375,32 @@ const RichTextEditor = forwardRef(
       }
     }, [editor, editable]);
 
+    useEffect(() => {
+      if (!editor || !ariaAttributesOnEditable) return;
+
+      editableAriaAttributesRef.current = Object.fromEntries(
+        Object.entries(ariaAttributes ?? {})
+          .filter(([, value]) => value != null)
+          .map(([name, value]) => [name, String(value)]),
+      );
+      editor.view.updateState(editor.state);
+    }, [editor, ariaAttributes, ariaAttributesOnEditable]);
+
+    useEffect(() => {
+      if (!editor || !ariaAttributesOnEditable) return;
+
+      // Supply attributes through a plugin so extensions retain editorProps.
+      editor.registerPlugin(
+        new Plugin({
+          key: editableAriaPluginKey,
+          props: { attributes: () => editableAriaAttributesRef.current },
+        }),
+      );
+      return () => {
+        editor.unregisterPlugin(editableAriaPluginKey);
+      };
+    }, [editor, ariaAttributesOnEditable]);
+
     return editor ? (
       <div className="RichTextEditor" id={id}>
         {availableActions.length > 0 && (
@@ -396,6 +421,8 @@ const RichTextEditor = forwardRef(
             },
           )}
           editor={editor}
+          role={ariaAttributesOnEditable ? undefined : 'textbox'}
+          {...(ariaAttributesOnEditable ? undefined : ariaAttributes)}
         />
         {!!characterLimit && (
           <RichTextEditorCharacterCount
