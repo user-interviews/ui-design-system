@@ -159,6 +159,7 @@ export function UnstyledToggle() {
         >
           <div>
             <div style={{ fontSize: '18px', fontWeight: '700' }}>Team A</div>
+            {/* A block boundary alone does not separate the toggle's text. */}{' '}
             <div
               style={{
                 fontSize: '12px',
