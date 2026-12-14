@@ -293,14 +293,14 @@ describe('<RichTextEditor />', () => {
   });
 
   it('can switch to editable ARIA while an extension has unmounted the view', async () => {
-    const onCreate = jest.fn();
+    const onCreate = jest.fn<void, [{ editor: Editor }]>();
     const props = {
       ariaAttributes: { 'aria-label': 'Message' },
       customExtensions: [Extension.create({ name: 'unmountEditor', onCreate })],
     };
     const { rerender } = render(<Setup {...props} />);
     await waitFor(() => expect(onCreate).toHaveBeenCalled());
-    const { editor } = onCreate.mock.calls[0][0];
+    const [[{ editor }]] = onCreate.mock.calls;
 
     act(() => editor.unmount());
     rerender(<Setup {...props} ariaAttributesTarget="editable" />);
