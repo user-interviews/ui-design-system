@@ -27,7 +27,6 @@ export const Default: Story = {
   args: {
     children: 'The fastest way to recruit research participants',
   },
-  parameters: { a11y: { test: 'error' } },
 };
 
 /**

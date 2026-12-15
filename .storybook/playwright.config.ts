@@ -7,5 +7,7 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: process.env.TARGET_URL,
+    // Axe can use localized calendar labels when generating target selectors.
+    locale: 'en-US',
   },
 });

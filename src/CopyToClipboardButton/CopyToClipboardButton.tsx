@@ -17,6 +17,8 @@ export const ButtonVariants = {
 } as const;
 
 type CopyToClipboardButtonProps = {
+  /** Accessible name for the button. Use a name that includes the visible label. */
+  'aria-label'?: string;
   copyText?: string;
   displayText?: string;
   trackingEvent: string;
@@ -24,6 +26,7 @@ type CopyToClipboardButtonProps = {
 };
 
 function CopyToClipboardButton({
+  'aria-label': ariaLabel,
   copyText = '',
   displayText,
   trackingEvent,
@@ -40,7 +43,7 @@ function CopyToClipboardButton({
     <div className="CopyToClipboardButton">
       <CopyToClipboard text={copyText} onCopy={handleClickCopy}>
         <TrackedButton
-          aria-label="Copy to clipboard"
+          aria-label={ariaLabel?.trim() || 'Copy to clipboard'}
           className={classNames('CopyToClipboardButton', 'btn', {
             'btn-outline-secondary': variant === ButtonVariants.SECONDARY,
           })}

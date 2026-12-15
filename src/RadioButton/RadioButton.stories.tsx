@@ -23,6 +23,7 @@ export function Default() {
 
   return (
     <RadioButton
+      aria-label="Option 1"
       checked={isChecked}
       disabled={false}
       id="1"

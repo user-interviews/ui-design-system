@@ -23,6 +23,7 @@ export function Default() {
 
   return (
     <CheckboxButton
+      aria-label="Option 1"
       checked={isChecked}
       className="checkbox"
       disabled={false}
@@ -58,6 +59,7 @@ export function Indeterminate() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', rowGap: '16px' }}>
       <CheckboxButton
+        aria-label="Select all options"
         checked={checked.length === 3}
         id="select-all"
         indeterminate={checked.length > 0 && checked.length < 3}
@@ -66,6 +68,7 @@ export function Indeterminate() {
       />
       {checkboxes.map((item) => (
         <CheckboxButton
+          aria-label={`Option ${item}`}
           checked={checked.includes(item)}
           id={item}
           key={item}

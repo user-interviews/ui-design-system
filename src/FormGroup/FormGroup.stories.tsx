@@ -173,6 +173,7 @@ export function WithTrailingIconAndButton() {
         name="with-leading-icon-and-button"
         placeholder="Placeholder text"
         trailingIcon={faSearch}
+        trailingIconLabel="Search"
         trailingIconOnClick={() => alert('Great job!')}
       />
     </FormGroup>
@@ -192,6 +193,7 @@ export function WithTrailingIconAndButtonWithSubmit() {
         name="with-leading-icon-and-button"
         placeholder="Placeholder text"
         trailingIcon={faSearch}
+        trailingIconLabel="Search"
         trailingIconOnClick={() => alert('Great job!')}
         trailingIconOnClickSubmit
       />

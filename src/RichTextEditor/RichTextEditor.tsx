@@ -28,7 +28,7 @@ import {
   type MarkType,
   type Node as ProseMirrorNode,
 } from '@tiptap/pm/model';
-import { Plugin } from '@tiptap/pm/state';
+import { Plugin, type EditorState } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import classNames from 'classnames';
 import sanitizeHtml from 'sanitize-html';
@@ -145,11 +145,12 @@ export type RichTextEditorProps = {
   */
   allowedTags?: string[];
   /**
-    ARIA attributes to pass along to the text editor field
-    for accessibility purposes. The keys of the object should be valid
-    ARIA attributes.
+    ARIA attributes for the editor. Use ariaAttributesTarget to apply them
+    to the editable textbox.
   */
   ariaAttributes?: AriaAttributes;
+  /** Where ariaAttributes are applied. Defaults to the field wrapper. */
+  ariaAttributesTarget?: 'wrapper' | 'editable';
   /**
    Which actions to include in the taskbar. Available as constants.
    Current options are BOLD, ITALIC, LINK, UNLINK, UNORDERED_LIST and ORDERED_LIST
@@ -233,6 +234,7 @@ const RichTextEditor = forwardRef(
       allowedAttributes,
       allowedTags,
       ariaAttributes,
+      ariaAttributesTarget = 'wrapper',
       availableActions = RichTextEditorDefaultActionsArray,
       editable = true,
       characterLimit,
@@ -312,6 +314,9 @@ const RichTextEditor = forwardRef(
 
     const pendingContentRef = useRef<{ content: string | null } | null>(null);
     const hasEmittedInitialContentRef = useRef(false);
+    const editableAriaAttributesRef = useRef<Record<string, string>>({});
+    const applyEditableAriaRef = useRef<(refresh?: boolean) => void>();
+    const ariaAttributesOnEditable = ariaAttributesTarget === 'editable';
 
     const editor = useEditor({
       extensions: editorExtensions,
@@ -369,6 +374,115 @@ const RichTextEditor = forwardRef(
       }
     }, [editor, editable]);
 
+    useEffect(() => {
+      if (!editor || !ariaAttributesOnEditable) return;
+
+      editableAriaAttributesRef.current = Object.fromEntries(
+        Object.entries(ariaAttributes ?? {})
+          .filter(([, value]) => value != null)
+          .map(([name, value]) => [name, String(value)]),
+      );
+      applyEditableAriaRef.current?.(true);
+    }, [editor, ariaAttributes, ariaAttributesOnEditable]);
+
+    useEffect(() => {
+      if (!editor || !ariaAttributesOnEditable) return;
+
+      let restoreAttributes: (() => void) | undefined;
+      const bindView = () => {
+        // Tiptap reports a temporarily unmounted view as destroyed.
+        if (editor.isDestroyed) return;
+
+        const { view } = editor;
+        let appliedAttributes:
+          | {
+              attributes: (state: EditorState) => Record<string, string>;
+              previous: typeof view.props.attributes;
+            }
+          | undefined;
+        const applyAttributes = (refresh = false) => {
+          if (
+            applyEditableAriaRef.current !== applyAttributes ||
+            view.isDestroyed
+          )
+            return;
+
+          const previous = view.props.attributes;
+          if (appliedAttributes && previous === appliedAttributes.attributes) {
+            if (refresh) view.updateState(view.state);
+            return;
+          }
+
+          // Extensions can wrap a captured callback. Each wrapper keeps its
+          // own predecessor, and only the current wrapper adds our ARIA.
+          const attributes = (state: EditorState) => {
+            const defaults =
+              typeof previous === 'function' ? previous(state) : previous;
+            if (
+              appliedAttributes?.attributes !== attributes ||
+              applyEditableAriaRef.current !== applyAttributes
+            )
+              return defaults ?? {};
+
+            return {
+              ...(!view.editable && defaults?.role === 'textbox'
+                ? { 'aria-readonly': 'true' }
+                : {}),
+              ...defaults,
+              ...editableAriaAttributesRef.current,
+            };
+          };
+          appliedAttributes = { attributes, previous };
+          view.setProps({ attributes });
+        };
+
+        // An extension can replace the view attributes through setOptions.
+        // Reapply after the current ProseMirror update to avoid a nested update.
+        const scheduleAttributes = () => {
+          if (view.props.attributes !== appliedAttributes?.attributes)
+            queueMicrotask(applyAttributes);
+        };
+        applyEditableAriaRef.current = applyAttributes;
+        const plugin = new Plugin({
+          view: () => {
+            scheduleAttributes();
+            return { update: scheduleAttributes };
+          },
+        });
+        editor.registerPlugin(plugin);
+        applyAttributes();
+
+        restoreAttributes = () => {
+          if (view.isDestroyed) return;
+          // Tiptap unregisters plugins by key prefix, which can remove other plugins.
+          view.setProps({
+            state: view.state.reconfigure({
+              plugins: view.state.plugins.filter(
+                (candidate) => candidate !== plugin,
+              ),
+            }),
+            ...(appliedAttributes &&
+            view.props.attributes === appliedAttributes.attributes
+              ? { attributes: appliedAttributes.previous }
+              : {}),
+          });
+        };
+      };
+
+      bindView();
+      editor.on('mount', bindView);
+      return () => {
+        applyEditableAriaRef.current = undefined;
+        editor.off('mount', bindView);
+        restoreAttributes?.();
+      };
+    }, [editor, ariaAttributesOnEditable]);
+
+    // useEditor can reapply options on every React commit, even when ARIA props stay the same.
+    useEffect(() => {
+      applyEditableAriaRef.current?.();
+    });
+
     return editor ? (
       <div className="RichTextEditor" id={id}>
         {availableActions.length > 0 && (
@@ -389,8 +503,8 @@ const RichTextEditor = forwardRef(
             },
           )}
           editor={editor}
-          role="textbox"
-          {...ariaAttributes}
+          role={ariaAttributesOnEditable ? undefined : 'textbox'}
+          {...(ariaAttributesOnEditable ? undefined : ariaAttributes)}
         />
         {!!characterLimit && (
           <RichTextEditorCharacterCount

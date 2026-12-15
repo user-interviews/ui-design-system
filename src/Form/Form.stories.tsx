@@ -36,18 +36,22 @@ function InputComponent(props) {
 export function Default() {
   return (
     <Form id="form" onSubmit={onSubmit}>
-      <FormGroup id="first-name" label="First name" labelHtmlFor="first-name">
+      <FormGroup
+        id="first-name"
+        label="First name"
+        labelHtmlFor="first-name-input"
+      >
         <InputComponent id="first-name-input" name="first-name" type="text" />
       </FormGroup>
       <FormGroup
         id="last-name"
         label="Last name"
-        labelHtmlFor="last-name"
+        labelHtmlFor="last-name-input"
         required
       >
         <InputComponent id="last-name-input" name="last-name" type="text" />
       </FormGroup>
-      <FormGroup id="email" label="Email" labelHtmlFor="email">
+      <FormGroup id="email" label="Email" labelHtmlFor="email-input">
         <InputComponent id="email-input" name="email" type="text" />
       </FormGroup>
       <FormGroup
@@ -55,7 +59,7 @@ export function Default() {
         id="phone"
         inputKey="phone"
         label="Phone"
-        labelHtmlFor="phone"
+        labelHtmlFor="phone-input"
         required
       >
         <InputComponent id="phone-input" name="phone" type="text" />

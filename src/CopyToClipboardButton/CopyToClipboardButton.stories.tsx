@@ -10,6 +10,7 @@ export default {
 export function Default() {
   return (
     <CopyToClipboardButton
+      aria-label="Click to copy"
       copyText="Copy me!"
       displayText="Click to copy"
       trackingEvent="copy-text"
@@ -20,6 +21,7 @@ export function Default() {
 export function Secondary() {
   return (
     <CopyToClipboardButton
+      aria-label="Click to copy"
       copyText="Copy me!"
       displayText="Click to copy"
       trackingEvent="copy-text"

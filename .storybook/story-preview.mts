@@ -1,14 +1,21 @@
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
+import type { A11yTypes } from '@storybook/addon-a11y';
 import type { Result } from 'axe-core';
 import type { Channel } from 'storybook/internal/channels';
 import type { ViewportMap, ViewportTypes } from 'storybook/viewport';
+
+export type AccessibilityWarning = {
+  rule: string;
+  help: string;
+  targets: Result['nodes'][number]['target'][];
+};
 
 type StoryResult = {
   status: string;
   details?: string;
   a11yStatus?: string;
-  a11yWarnings?: string[];
+  a11yWarnings?: AccessibilityWarning[];
 };
 type StoryFinished = {
   status: string;
@@ -24,6 +31,24 @@ declare global {
   var setStorybookTestViewport:
     | ((viewport: { width: number; height: number }) => Promise<void>)
     | undefined;
+}
+
+export async function prepareStorybookTest(
+  context: ViewportTypes & Pick<A11yTypes, 'parameters'>,
+) {
+  const setViewport = globalThis.setStorybookTestViewport;
+  if (!setViewport) return;
+
+  for (const key of ['context', 'config', 'options'] as const) {
+    if (context.parameters.a11y?.[key] !== undefined) {
+      throw new Error(
+        `Storybook tests require the default axe scan. Remove a11y.${key} from this story.`,
+      );
+    }
+  }
+
+  const viewport = storyViewport(context);
+  if (viewport) await setViewport(viewport);
 }
 
 export function storyViewport({ globals, parameters }: ViewportTypes) {
@@ -95,7 +120,7 @@ export function captureStoryResult() {
       }
 
       channel.on('storyFinished', ({ status, reporters }: StoryFinished) => {
-        const a11yWarnings: string[] = [];
+        const a11yWarnings: AccessibilityWarning[] = [];
         for (const { type, status, result } of reporters ?? []) {
           if (type !== 'a11y') continue;
           if (status === 'failed') {
@@ -106,8 +131,11 @@ export function captureStoryResult() {
           }
           if (status === 'warning') {
             for (const { id, help, nodes } of result.violations ?? []) {
-              const targets = nodes.map(({ target }) => target.join(' '));
-              a11yWarnings.push(`${id}: ${help} (${targets.join(', ')})`);
+              a11yWarnings.push({
+                rule: id,
+                help,
+                targets: nodes.map(({ target }) => target),
+              });
             }
           }
         }

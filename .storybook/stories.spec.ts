@@ -5,8 +5,10 @@ import axe from 'axe-core';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import { drawerResponsiveWidths } from '../src/Drawer/drawerResponsiveWidths';
+import { unexpectedAccessibilityWarnings } from './accessibility-warnings.mts';
 import { captureStoryResult } from './story-preview.mts';
 
+import type { AccessibilityWarning } from './story-preview.mts';
 import type { Page, ViewportSize } from '@playwright/test';
 
 type StoryEntry = {
@@ -24,6 +26,12 @@ const drawerSizes = { small: 'sm', medium: 'md', large: 'lg' } as const;
 const { entries } = JSON.parse(
   readFileSync('storybook-static/index.json', 'utf8'),
 ) as { entries: Record<string, StoryEntry> };
+const stories = Object.values(entries).filter(
+  ({ type, tags }) => type === 'story' && tags?.includes('test'),
+);
+if (!stories.length) {
+  throw new Error('Storybook index contains no stories tagged "test"');
+}
 
 test.use({ viewport: defaultViewport });
 
@@ -42,9 +50,26 @@ test('reports a browser startup error before Storybook initializes', async ({
   );
 });
 
-for (const { id, type, tags } of Object.values(entries)) {
-  if (type !== 'story' || !tags?.includes('test')) continue;
+for (const boundary of ['below', 'above']) {
+  test(`renders the small Drawer ${boundary} breakpoint story without the viewport bridge`, async ({
+    page,
+  }) => {
+    await page.addInitScript(captureStoryResult);
 
+    const { status, details } = await visitStory(
+      page,
+      `interaction-tests-drawer--small-${boundary}-breakpoint`,
+    );
+
+    expect(status, details).toBe('success');
+    await expect(page.locator('.Drawer--visible')).toHaveCSS(
+      'width',
+      `${drawerResponsiveWidths.sm}px`,
+    );
+  });
+}
+
+for (const { id } of stories) {
   test(id, async ({ page }) => {
     await page.exposeFunction(
       'setStorybookTestViewport',
@@ -54,22 +79,32 @@ for (const { id, type, tags } of Object.values(entries)) {
 
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const { status, details, a11yStatus, a11yWarnings } = await visitStory(
-      page,
-      id,
-    );
-    if (a11yWarnings?.length) {
-      console.warn(
-        `Accessibility warnings for ${id}\n${a11yWarnings.join('\n')}`,
-      );
-    }
+    const {
+      status,
+      details,
+      a11yStatus,
+      a11yWarnings = [],
+    } = await visitStory(page, id);
     expect(status, [details, ...errors].filter(Boolean).join('\n')).toBe(
       'success',
     );
-    if (id === 'components-heading--default') {
+    if (a11yStatus === 'warning' && a11yWarnings.length) {
+      console.warn(
+        [
+          `Accessibility warnings for ${id}`,
+          ...formatAccessibilityWarnings(a11yWarnings),
+        ].join('\n'),
+      );
+      expect(
+        formatAccessibilityWarnings(
+          unexpectedAccessibilityWarnings(id, a11yWarnings),
+        ),
+        `Unexpected Storybook accessibility warnings for ${id}`,
+      ).toEqual([]);
+    } else {
       expect(
         a11yStatus,
-        'Expected a passing Storybook accessibility report',
+        `Expected a passing Storybook accessibility report for ${id}`,
       ).toBe('passed');
     }
 
@@ -83,6 +118,13 @@ for (const { id, type, tags } of Object.values(entries)) {
 
     expect(errors).toEqual([]);
   });
+}
+
+function formatAccessibilityWarnings(warnings: AccessibilityWarning[]) {
+  return warnings.map(
+    ({ rule, help, targets }) =>
+      `${rule}: ${help} (${targets.map((target) => target.join(' ')).join(', ')})`,
+  );
 }
 
 async function visitStory(page: Page, id: string) {
