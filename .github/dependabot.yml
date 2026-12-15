@@ -53,6 +53,7 @@ updates:
           - "@storybook/*"
           - "chromatic"
           - "eslint-plugin-storybook"
+          - "@playwright/*"
           - "playwright"
           - "playwright-core"
         update-types:

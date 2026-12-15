@@ -101,6 +101,11 @@ function responsiveWidthStory(
         isRotated: false,
       },
     },
+    loaders: [
+      () => {
+        expect(window.innerWidth).toBe(viewportWidth);
+      },
+    ],
     play: async ({ canvas, canvasElement, userEvent }) => {
       const drawer = getDrawer(canvasElement);
 
