@@ -229,13 +229,13 @@ __metadata:
   linkType: hard
 
 "@babel/helper-member-expression-to-functions@npm:^7.29.17":
-  version: 7.29.17
-  resolution: "@babel/helper-member-expression-to-functions@npm:7.29.17"
+  version: 7.29.18
+  resolution: "@babel/helper-member-expression-to-functions@npm:7.29.18"
   dependencies:
     "@babel/helper-skip-transparent-expression-wrappers": "npm:^7.29.17"
-    "@babel/traverse": "npm:^7.29.17"
-    "@babel/types": "npm:^7.29.17"
-  checksum: 10c0/508e041bb0f11cc617517a5a48aa5b4164e98ec97c55043cefde768ac939589555333f89715af74de12c8d3967322459147ea6e9ee34209eec89edb2cb914806
+    "@babel/traverse": "npm:^7.29.18"
+    "@babel/types": "npm:^7.29.18"
+  checksum: 10c0/6afafb932e4a50c7f24dd7a18dfc236a9404e691711c8c380ca32ae84269373e1266e2e72a45a888a0f109f7a637e46d9b076d0c37764e467b9b76b479d74a0a
   languageName: node
   linkType: hard
 
@@ -336,13 +336,13 @@ __metadata:
   linkType: hard
 
 "@babel/helper-wrap-function@npm:^7.29.17":
-  version: 7.29.17
-  resolution: "@babel/helper-wrap-function@npm:7.29.17"
+  version: 7.29.18
+  resolution: "@babel/helper-wrap-function@npm:7.29.18"
   dependencies:
     "@babel/template": "npm:^7.29.17"
-    "@babel/traverse": "npm:^7.29.17"
-    "@babel/types": "npm:^7.29.17"
-  checksum: 10c0/0a39021e2bfefe4e2fb5f30d95c1303253a7649e8c67ac449760ef9a5a7b17a880417a49fdb29394cc8c6890c8a38da13bfdf48283d10e03747769243f33bb00
+    "@babel/traverse": "npm:^7.29.18"
+    "@babel/types": "npm:^7.29.18"
+  checksum: 10c0/85aa8e3835e7418c7f0dd4732d1474eb45506334c1f649dee798c440f58965b3a0efa220804c0b517a5cc0a45c49cc5b0f1b9966359c78d7c14d51f19b2bfb8a
   languageName: node
   linkType: hard
 
@@ -669,15 +669,15 @@ __metadata:
   linkType: hard
 
 "@babel/plugin-transform-async-generator-functions@npm:^7.29.17":
-  version: 7.29.17
-  resolution: "@babel/plugin-transform-async-generator-functions@npm:7.29.17"
+  version: 7.29.18
+  resolution: "@babel/plugin-transform-async-generator-functions@npm:7.29.18"
   dependencies:
     "@babel/helper-plugin-utils": "npm:^7.29.17"
     "@babel/helper-remap-async-to-generator": "npm:^7.29.17"
-    "@babel/traverse": "npm:^7.29.17"
+    "@babel/traverse": "npm:^7.29.18"
   peerDependencies:
     "@babel/core": ^7.0.0-0
-  checksum: 10c0/698a0699121e9044a0a6b856e22353ce4a1e2b10e6e342461a083434183284cd6ea12ee67b298fb31a732d130c3d2efc83112814d76c17544140ca9743031780
+  checksum: 10c0/5c889d98336973e1272cc85e961c40173f96cb8a33f5ad382ef5b2ed01c267a1ff8b60980e7a373ecb7bdf10a1fc30da45c3968641c48a7690d88088bc32940c
   languageName: node
   linkType: hard
 
@@ -954,16 +954,16 @@ __metadata:
   linkType: hard
 
 "@babel/plugin-transform-modules-systemjs@npm:^7.29.17":
-  version: 7.29.17
-  resolution: "@babel/plugin-transform-modules-systemjs@npm:7.29.17"
+  version: 7.29.18
+  resolution: "@babel/plugin-transform-modules-systemjs@npm:7.29.18"
   dependencies:
     "@babel/helper-module-transforms": "npm:^7.29.17"
     "@babel/helper-plugin-utils": "npm:^7.29.17"
     "@babel/helper-validator-identifier": "npm:^7.29.17"
-    "@babel/traverse": "npm:^7.29.17"
+    "@babel/traverse": "npm:^7.29.18"
   peerDependencies:
     "@babel/core": ^7.0.0-0
-  checksum: 10c0/da36068c61e1079d216373948e44ce1458bc418bf37d29d1665a430eec9382c5b6694a42ff4832459f9d0bc6ab15a5e8e3dfe2d6965c17f9ef5fa7f02c39d91a
+  checksum: 10c0/bdad4c151ba7d5010153fd221b117ad9c53088d271f07b9b7cce1e369fccb3fa9c12349ccc17669c532a257e478cc9d27679884a051b8cd562e3c16737109524
   languageName: node
   linkType: hard
 
@@ -1233,14 +1233,14 @@ __metadata:
   linkType: hard
 
 "@babel/plugin-transform-spread@npm:^7.29.17":
-  version: 7.29.17
-  resolution: "@babel/plugin-transform-spread@npm:7.29.17"
+  version: 7.29.18
+  resolution: "@babel/plugin-transform-spread@npm:7.29.18"
   dependencies:
     "@babel/helper-plugin-utils": "npm:^7.29.17"
     "@babel/helper-skip-transparent-expression-wrappers": "npm:^7.29.17"
   peerDependencies:
     "@babel/core": ^7.0.0-0
-  checksum: 10c0/f9cda8bb98992a1c422cbfdd94e4f65e951e86a611bdd7b6443129118040fa46faba5012150357403ebf9d567b223c4b312d425390d6c346b8c2da09fd21588c
+  checksum: 10c0/968ee322652a2ac72776e11a9e7c07b37be5a73b03c14d330f30d93c8c02e2972a00b80442c487d5c6b0db12341a847c859a7d5d469f12c84a758dc5da4dbaa2
   languageName: node
   linkType: hard
 
